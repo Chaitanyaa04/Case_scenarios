@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CA Inter Case Solver — Audit (70 CS) • Tax • SM</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #080808;
+    --card-hover: #0e0e0e;
+    --border: #1e1e1e;
+    --border-strong: #2e2e2e;
+    --text: #ffffff;
+    --text-muted: #a0a0a0;
+    --text-dim: #666666;
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.10);
+    --green-border: rgba(34, 197, 94, 0.42);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.10);
+    --red-border: rgba(239, 68, 68, 0.42);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Top Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+  }
+  .topbar-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 7px;
+    border: 1px solid #ffffff;
+    border-radius: 4px;
+    color: #000000;
+    background: #ffffff;
+  }
+  .brand-title {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Subject Pill Bar */
+  .subject-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    background: var(--card);
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .pill:hover { color: var(--text); border-color: #555555; }
+  .pill.active {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* Buttons & Inputs */
+  .btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    text-decoration: none;
+  }
+  .btn:hover { background: #141414; border-color: #555555; }
+  .btn-primary {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #e5e5e5; border-color: #e5e5e5; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--text-muted); }
+  .btn-ghost:hover { color: var(--text); background: var(--card); }
+
+  .input, .select, .textarea {
+    background: #000000;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: #ffffff; }
+
+  /* Main Container */
+  .main-wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 14px 16px 40px;
+  }
+
+  /* Secondary Nav Tabs */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .nav-tab {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--card); }
+  .nav-tab.active {
+    background: var(--card);
+    color: var(--text);
+    border-color: var(--border-strong);
+    font-weight: 600;
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 960px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .stat-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-mono); }
+  .stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; font-family: var(--font-mono); }
+  .stat-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    background: #171717;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #ffffff;
+    transition: width 0.25s ease;
+  }
+
+  /* Tags */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    background: #040404;
+  }
+  .tag-green { color: var(--green); border-color: var(--green-border); background: var(--green-bg); }
+  .tag-red { color: var(--red); border-color: var(--red-border); background: var(--red-bg); }
+
+  /* Chapter Table */
+  .ch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .ch-table th {
+    text-align: left;
+    padding: 9px 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-strong);
+    background: #040404;
+  }
+  .ch-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .ch-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cs-chip {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: #000000;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .cs-chip:hover { border-color: #ffffff; background: #141414; }
+  .cs-chip.solved { border-color: var(--green-border); color: var(--green); background: var(--green-bg); }
+  .cs-chip.partial { border-color: #555555; color: #e5e5e5; }
+  .cs-chip.mistakes { border-color: var(--red-border); color: var(--red); background: var(--red-bg); }
+
+  /* Split-Screen Solver Layout (48% Left Fact Sheet / 52% Right MCQs) */
+  .solver-toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .solver-layout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .fact-sheet {
+    flex: 0 0 48%;
+    width: 48%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    position: sticky;
+    top: 66px;
+    height: calc(100vh - 86px);
+    overflow-y: auto;
+  }
+  .mcq-pane {
+    flex: 0 0 calc(52% - 14px);
+    width: calc(52% - 14px);
+    height: calc(100vh - 86px);
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .solver-layout.stacked {
+    flex-direction: column;
+  }
+  .solver-layout.stacked .fact-sheet,
+  .solver-layout.stacked .mcq-pane {
+    flex: 1 1 100%;
+    width: 100%;
+    position: static;
+    height: auto;
+    overflow-y: visible;
+  }
+  @media (max-width: 860px) {
+    .solver-layout { flex-direction: column; }
+    .fact-sheet, .mcq-pane {
+      flex: 1 1 100%;
+      width: 100%;
+      position: static;
+      height: auto;
+      overflow-y: visible;
+    }
+  }
+
+  .pane-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fact-body p { margin-bottom: 10px; color: #e5e5e5; font-size: 13.5px; }
+  .fact-body ul { margin: 6px 0 12px 18px; color: #d4d4d4; font-size: 13.5px; }
+  .fact-body li { margin-bottom: 4px; }
+  .fact-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+    font-size: 12.5px;
+  }
+  .fact-table th, .fact-table td {
+    border: 1px solid var(--border-strong);
+    padding: 6px 8px;
+    text-align: left;
+  }
+  .fact-table th { background: #030303; color: var(--text-muted); font-family: var(--font-mono); }
+
+  /* MCQ Cards */
+  .mcq-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .mcq-q {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #ffffff;
+  }
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: #030303;
+    color: #e5e5e5;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    margin-bottom: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: all 0.12s ease;
+  }
+  .option-btn:hover { border-color: #666666; background: #0d0d0d; }
+  .option-btn.selected { border-color: #ffffff; background: #141414; }
+  .option-btn.correct {
+    border-color: var(--green-border);
+    background: var(--green-bg);
+    color: #ffffff;
+  }
+  .option-btn.wrong {
+    border-color: var(--red-border);
+    background: var(--red-bg);
+    color: #ffffff;
+  }
+  .option-key {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .reason-box {
+    margin-top: 10px;
+    padding: 11px 12px;
+    background: #030303;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: #d4d4d4;
+  }
+
+  /* 5-Min Quickie Styles */
+  .quickie-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 720px) { .quickie-grid { grid-template-columns: 1fr; } }
+  .quickie-mode-card {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quickie-mode-card:hover { border-color: #ffffff; background: var(--card-hover); }
+  .flashcard-box {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 26px 22px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .flashcard-box:hover { border-color: #737373; }
+  .context-drawer {
+    background: #040404;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #d4d4d4;
+  }
+  .context-drawer p { margin-bottom: 8px; }
+
+  /* Modals & Toast */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.84);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #080808;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    max-width: 560px;
+    width: 100%;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #ffffff;
+    color: #000000;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    z-index: 120;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Custom Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #000000; }
+  ::-webkit-scrollbar-thumb { background: #262626; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #404040; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">CA INTER</span>
+        <span class="brand-title">Case Scenario Solver</span>
+      </div>
+
+      <div class="subject-pills" id="subjectPills"></div>
+
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-sm" onclick="openModal('importModal')">+ Import CS</button>
+        <button class="btn btn-sm" onclick="openModal('settingsModal')">Backup &amp; Links</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-wrap">
+    <nav class="nav-tabs" id="navTabs"></nav>
+    <div id="viewContainer"></div>
+  </main>
+
+  <!-- Import Custom JSON Modal -->
+  <div class="modal-backdrop" id="importModal" onclick="if(event.target===this)closeModal('importModal')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:16px;">Import Custom Case Scenarios (JSON)</h3>
+        <button class="btn btn-sm btn-ghost" onclick="closeModal('importModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Paste a JSON array of case objects for Audit, Tax, or SM to merge directly into your local bank.</p>
+      <textarea id="importJsonInput" class="textarea" rows="8" style="width:100%;font-family:var(--font-mono);font-size:11.5px;" placeholder='[{"subject":"audit","num":71,"chapter":4,"sa":"SA 505","title":"Custom Case","facts":"<p>Facts...</p>","mcqs":[{"q":"Question?","options":["A","B","C","D"],"ans":0,"reason":"Explanation"}]}]'></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn btn-sm" onclick="closeModal('importModal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="importCustomCases()">Import &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:16px;">Backup, External Links &amp; Reset</h3>
+        <button class="btn btn-sm btn-ghost" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px;">Paper 4: Taxation External App URL (Optional)</label>
+        <input id="taxUrlInput" class="input" style="width:100%;" placeholder="https://your-tax-app.github.io" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px;">Paper 6B: Strategic Management External App URL (Optional)</label>
+        <input id="smUrlInput" class="input" style="width:100%;" placeholder="https://your-sm-app.github.io" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1px solid var(--border);padding-top:14px;">
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" onclick="exportBackup()">Export Progress JSON</button>
+          <button class="btn btn-sm" style="color:var(--red);border-color:var(--red-border);" onclick="resetProgress()">Reset All Progress</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveExternalUrls()">Save Links</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+</div>
+
+<script>
+// ============================================================================
+// 1. CHAPTER METADATA & COMPLETE 70-CASE AUDIT MAPPING
+// ============================================================================
+const AUDIT_CHAPTERS = [
+  { no: 1, title: "Nature, Objective & Scope of Audit", rows: [
+    { sa: "SA 200", cases: [23, 24] },
+    { sa: "Theory", cases: [34] }
+  ]},
+  { no: 2, title: "Audit Strategy, Planning & Programme", rows: [
+    { sa: "SA 300", cases: [1, 6, 21, 25, 32] },
+    { sa: "Theory", cases: [5, 38, 40] }
+  ]},
+  { no: 3, title: "Risk Assessment & Internal Control", rows: [
+    { sa: "SA 315, SA 330", cases: [9, 13, 26] },
+    { sa: "Theory", cases: [12] }
+  ]},
+  { no: 4, title: "Audit Evidence", rows: [
+    { sa: "SA 500", cases: [7] },
+    { sa: "SA 501", cases: [22, 36] },
+    { sa: "SA 505", cases: [2, 39] },
+    { sa: "SA 520", cases: [10, 28, 31, 70] },
+    { sa: "SA 530", cases: [35, 50, 59] },
+    { sa: "SA 550, SA 610", cases: [61] },
+    { sa: "Theory (Assertions)", cases: [37, 43, 66, 68] }
+  ]},
+  { no: 5, title: "Audit of Items of Financial Statements", rows: [
+    { sa: "Theory & AS (Capital, Reserves, Liabilities)", cases: [4, 16, 27] },
+    { sa: "Theory & AS (Assets, Inventory, Revenue, Expenses)", cases: [18, 30, 45, 46, 52, 57] }
+  ]},
+  { no: 6, title: "Audit Documentation", rows: [
+    { sa: "SA 230", cases: [17] }
+  ]},
+  { no: 7, title: "Completion & Review", rows: [
+    { sa: "SA 265", cases: [58] },
+    { sa: "SA 450", cases: [47] },
+    { sa: "SA 560", cases: [42] },
+    { sa: "SA 570", cases: [56] },
+    { sa: "SA 580", cases: [29] }
+  ]},
+  { no: 8, title: "Audit Report", rows: [
+    { sa: "SA 299, SA 705", cases: [54, 55] }
+  ]},
+  { no: 9, title: "Special Features of Audit of Different Entities", rows: [
+    { sa: "Theory (Government / C&AG Audit)", cases: [3, 8, 63] },
+    { sa: "Theory (LLP, Leasing, Charitable Trust)", cases: [11, 44, 51] }
+  ]},
+  { no: 10, title: "Audit of Banks", rows: [
+    { sa: "Theory & RBI Norms (IRACP & NPA)", cases: [15, 33, 41, 49, 62] },
+    { sa: "Theory & RBI Norms (Provisioning, DP, Non-Funded)", cases: [48, 65] }
+  ]},
+  { no: 11, title: "Ethics & Terms of Audit Engagements", rows: [
+    { sa: "SA 210", cases: [53, 60] },
+    { sa: "Theory (Fundamental Principles)", cases: [14, 19, 20, 64] },
+    { sa: "Theory (Threats to Independence)", cases: [67, 69] }
+  ]}
+];
+
+const TAX_CHAPTERS = [
+  { no: 1, title: "Direct Tax — Residential Status, Heads of Income & Deductions", rows: [{ sa: "Income-tax Act, 1961", cases: [1, 2] }] },
+  { no: 2, title: "GST — Supply, Time & Value of Supply, ITC & E-Way Bill", rows: [{ sa: "CGST Act, 2017", cases: [3, 4] }] }
+];
+
+const SM_CHAPTERS = [
+  { no: 1, title: "Introduction to Strategic Management & Strategic Analysis", rows: [{ sa: "PESTLE, Porter's 5 Forces, SWOT", cases: [1, 2] }] },
+  { no: 2, title: "Strategic Choices, Implementation & Control", rows: [{ sa: "Ansoff, BCG, Turnaround & Controls", cases: [3, 4] }] }
+];
+
+// Detailed ICAI Audit Case Scenarios (CS 1 to CS 20 full scenarios + CS 21..70 complete coverage)
+const DETAILED_AUDIT_CASES = {
+  1: {
+    title: "Ram Textiles Ltd. — Audit Planning, Scope, Sampling & Audit Evidence",
+    trapHint: "SA 300 (Direction & supervision depend on risk factors, NOT staff availability) • SA 530 (Higher reliance on controls = LARGER sample size) • SA 500 (Source affects appropriateness, not sufficiency).",
+    facts: `<p><strong>CA Rajesh &amp; Co.</strong> are statutory auditors of <strong>Ram Textiles Ltd.</strong> CA Rajesh ensured the work of engagement team members is properly directed, supervised, and reviewed depending on entity size, complexity, area of audit, and team competence.</p><p>Care was taken that the audit scope covers obtaining reasonable assurance whether the financial statements are free from material misstatement, without extending into matters outside the auditor's competence or authentication of documents.</p><p>Considering high transaction volume, CA Rajesh opted for statistical sampling for general sales while performing 100% verification for related party sales, evaluating factors affecting sample size and sufficiency of audit evidence.</p>`,
+    mcqs: [
+      { q: "1. Which of the following is NOT a factor in deciding the nature, timing and extent of direction, supervision and review of engagement team members?", options: ["Size and complexity of the entity", "The availability of time and trained personnel to review the work", "The capability and competence of individual team members", "The area of the audit"], ans: 1, reason: "SA 300 states direction and supervision depend on risk-based factors (size/complexity, area of audit, team competence), not resource-planning constraints like availability of time/staff." },
+      { q: "2. Which of the below falls within the scope of audit of financial statements?", options: ["Reliability and sufficiency of financial information", "Responsibility of preparation and presentation of financial information", "Expertise in authentication of documents", "Duties outside scope of competence of auditor"], ans: 0, reason: "Evaluating reliability and sufficiency of financial information is central to expressing an audit opinion; authentication of documents is outside the auditor's scope under SA 200." },
+      { q: "3. Which statement regarding 100% examination is NOT apt?", options: ["It is possible to make 100% examination of tests of controls", "100% examination may be made of a small number of large value items", "100% examination is appropriate when significant risk exists and other means fail", "Repetitive automated calculations make 100% examination cost-effective"], ans: 0, reason: "100% examination is unlikely and impractical for tests of controls; it is generally used for tests of details." },
+      { q: "4. Which statement on sample size selection under SA 530 is NOT correct?", options: ["Lower acceptable risk increases sample size", "Increase in tolerable deviation rate decreases sample size", "Greater reliance on operating effectiveness of controls decreases sample size", "Increase in expected deviation rate increases sample size"], ans: 2, reason: "Greater reliance on operating effectiveness of controls requires MORE extensive testing, which INCREASES sample size." },
+      { q: "5. Auditor's judgment as to SUFFICIENCY (quantity) of audit evidence is NOT dependent on:", options: ["Nature and source of audit evidence", "Risk of Material Misstatement", "Size and characteristics of population", "Materiality"], ans: 0, reason: "Nature and source of audit evidence govern APPROPRIATENESS (quality/reliability), whereas RMM, materiality, and population govern SUFFICIENCY (quantity)." }
+    ]
+  },
+  2: {
+    title: "Steel Manufacturing Co. — ICQ, External Confirmations, Going Concern & Subsequent Events",
+    trapHint: "SA 505 (Balances can be confirmed as on BS date OR a reasonably close date; non-response to negative confirmation is less persuasive) • Schedule III (Charges beyond statutory period require details + reasons) • SA 560 (Legal settlement after year-end is an adjusting event).",
+    facts: `<p><strong>Ravi Chopra &amp; Associates</strong> are statutory auditors of a steel manufacturing company. To evaluate internal controls over purchases, creditors, inventories, and fixed assets, the partner issued an Internal Control Questionnaire (ICQ).</p><p>For trade receivables, direct confirmations (both positive and negative) were sent. The company also availed ad-hoc cash credit limits for tight working capital, requiring verification of ROC charge registration disclosures.</p><p>During audit verification, certain going concern indicators arose, and in April (post year-end), the Board discussed settlement of an existing legal claim, issue of new share capital, and a proposed merger.</p>`,
+    mcqs: [
+      { q: "1. In respect of confirmations from trade receivables, which statement is NOT correct?", options: ["Confirmation from trade receivables should necessarily be as on the date of balance sheet", "Requested confirmation should preferably be blank (without mentioning balance)", "Selection method should not be revealed until trial balance is handed over", "Auditor employs direct confirmation with the consent of the entity"], ans: 0, reason: "Trade receivables may be requested to confirm balances either as at the balance sheet date OR as at any other selected date reasonably close to it, decided in consultation with the company." },
+      { q: "2. Regarding non-responses to confirmation requests, which statement is NOT correct?", options: ["Failure to reply to negative confirmation does not prove receipt or accuracy", "Failure to respond to negative confirmation provides less persuasive evidence than positive confirmation", "Confirming parties are less likely to respond when information in the request is NOT in their favour", "Confirming parties are more likely to respond indicating disagreement when info is not in their favour"], ans: 2, reason: "Confirming parties are MORE likely to respond when the stated balance is not in their favour (e.g., overstated receivable), not less likely." },
+      { q: "3. What disclosure is required in financial statements regarding registration of charges?", options: ["Charges yet to be registered beyond statutory period — details only", "Charges or satisfaction yet to be registered with ROC beyond statutory period — details and reasons thereof", "Charges beyond 12 months only", "All charges created during the year"], ans: 1, reason: "Schedule III mandates disclosure of details AND reasons where any charges or satisfaction are yet to be registered with ROC beyond the statutory period." },
+      { q: "4. Which of the following is NOT a post-balance-sheet non-adjusting event (conditions arising after BS date)?", options: ["Settling a legal claim outside court at a reduced amount between BS date and audit report date for which provision existed", "Issue of new share capital", "Planned merger of the company", "Destruction of substantial inventories due to fire after year-end"], ans: 0, reason: "Settlement of a legal claim that existed at the balance sheet date confirms an existing obligation and is an ADJUSTING event under AS 4 / SA 560." }
+    ]
+  },
+  3: {
+    title: "H Ltd. (Government Company) — C&AG Expenditure & Performance Audit",
+    trapHint: "Government Audit: Performance Audit = economy/efficiency/effectiveness of projects • Audit against Provision of Funds = within grant/appropriation • Propriety Audit = infructuous/avoidable public spending.",
+    facts: `<p><strong>M/s Rama &amp; Associates</strong> were appointed by the Comptroller &amp; Auditor General of India (C&amp;AG) as statutory auditors of Government company <strong>H Ltd.</strong>, engaged in manufacturing metro train coaches.</p><p>During audit, CA Rama observed that H Ltd. constructed a new stockyard for parking and maintenance of metro coaches, but never used it and continued paying rent for an external stockyard. CA Rama classified this expenditure as infructuous and avoidable.</p>`,
+    mcqs: [
+      { q: "1. Which audit is conducted to ensure programmes, schemes, and projects with large expenditure run economically and yield expected results?", options: ["Propriety Audit", "Audit against Rules and Orders", "Performance Audit", "Audit against Provision of Funds"], ans: 2, reason: "Performance Audit evaluates economy, efficiency, and effectiveness of government programmes and projects." },
+      { q: "2. While conducting an audit against provision of funds, the auditor must check:", options: ["Each item is covered by general/special sanction", "Expenditure is incurred for the purpose of grant/appropriation and does not exceed it", "Expenditure conforms to the Constitution", "Expenditure follows financial rules and orders"], ans: 1, reason: "Audit against provision of funds verifies that spending matches the sanctioned grant purpose and remains within appropriation limits." },
+      { q: "3. Which expenditure audit covers scrutiny of the unused newly constructed stockyard deemed infructuous and avoidable?", options: ["Propriety Audit", "Audit against provision of funds", "Audit of sanctions", "Performance Audit"], ans: 0, reason: "Propriety Audit examines wisdom, faithfulness, and economy of public expenditure, flagging wasteful or avoidable spending." }
+    ]
+  },
+  4: {
+    title: "PQ Ltd. — Financial Statement Assertions, Sweat Equity, Reserves & AS-26",
+    trapHint: "Consignment stock held as consignee -> Rights & Obligations + Completeness • Sweat Equity (Sec 54) -> employees/directors, discount allowed, existing class • AS-26 -> Internally generated goodwill & integral machine software excluded • Depreciation starts when asset is READY for use.",
+    facts: `<p><strong>M/s AB &amp; Co.</strong> are statutory auditors of <strong>PQ Ltd.</strong> Articled clerks examined specific financial statement items:</p><ul><li><strong>Inventory:</strong> Recognized at ₹38 lakhs after excluding ₹2 lakhs held by PQ Ltd. as consignee.</li><li><strong>Share Capital:</strong> Sweat equity shares of ₹10 lakhs issued during the year.</li><li><strong>Reserves &amp; Surplus:</strong> Securities premium and debit balance in P&amp;L reviewed.</li><li><strong>Intangibles &amp; Depreciation:</strong> Evaluated AS-26 recognition criteria and date of commencement of depreciation.</li></ul>`,
+    mcqs: [
+      { q: "1. Excluding ₹2 lakhs of consignment inventory held as consignee relates to which assertions?", options: ["Occurrence & Measurement", "Completeness & Rights & Obligations", "Rights & Obligations & Measurement", "Occurrence & Completeness"], ans: 1, reason: "Excluding third-party consignment stock ensures only owned inventory is recorded (Rights & Obligations) and account balances are properly included/excluded (Completeness)." },
+      { q: "2. Which statements regarding Sweat Equity Shares under Section 54 are correct? (I) Issued to employees (II) Issued to directors (III) Issued at a discount (IV) Of a class already issued", options: ["I & III", "I, II & III", "I, II & IV", "I, II, III & IV"], ans: 3, reason: "Under Section 54 of the Companies Act, 2013, all four conditions apply to sweat equity shares." },
+      { q: "3. Which statements regarding Reserves & Surplus are correct? (I) Reserves are appropriated for commitment (II) Securities premium is a capital reserve (III) Debit balance of P&L is shown as negative figure under Surplus (IV) All reserves can augment working capital", options: ["I & II", "II & III", "III & IV", "II & IV"], ans: 1, reason: "Securities premium is treated as a capital reserve (restricted use), and a debit P&L balance is shown as a negative figure under Surplus." },
+      { q: "4. Under AS-26, which items should NOT be recognized as intangible assets? (I) Internally generated goodwill (II) Compact disk of software (III) Copyrights (IV) Software integral to computer-controlled machine tools", options: ["I & II", "II & III", "III & IV", "I & IV"], ans: 3, reason: "Internally generated goodwill is not recognized under AS-26, and software integral to hardware is capitalized as PPE under AS-10." },
+      { q: "5. Which statement regarding Depreciation and Amortization is INCORRECT?", options: ["Charged as per useful life of PPE and intangibles", "Depreciation on revalued amount can be recouped from revaluation reserve", "Depreciation should be charged from date of actual usage and not when ready to use", "Change in useful life is accounted prospectively"], ans: 2, reason: "Under AS-10, depreciation commences when an asset is AVAILABLE/READY for use, regardless of actual usage." }
+    ]
+  },
+  5: {
+    title: "HT Private Limited — Internal Control Evaluation Tools",
+    trapHint: "Check List = instructions/questions answered & initialled by AUDIT STAFF • Narrative Record = exhaustive written description by auditor • Internal Control Questionnaire (ICQ) = comprehensive questions filled by CLIENT.",
+    facts: `<p><strong>M/s DG &amp; Associates</strong> are statutory auditors of <strong>HT Private Limited</strong>. At the initial stage, partner CA Mr. D asked three articled clerks to suggest methods for gathering information to evaluate internal controls:</p><ul><li><strong>Member 1:</strong> A series of instructions/questions followed and initialled by auditing staff (Yes/No/NA).</li><li><strong>Member 2:</strong> A complete and exhaustive written description of the internal control system in operation.</li><li><strong>Member 3:</strong> A comprehensive series of questions issued to the client to be filled in by client personnel.</li></ul>`,
+    mcqs: [
+      { q: "1. Evaluation of internal control is a very important part of:", options: ["Audit Report", "Audit Evidence", "Audit Documentation", "Audit Programme"], ans: 3, reason: "Evaluating internal control guides the nature, timing, and extent of audit procedures in the Audit Programme." },
+      { q: "2. The method suggested by the first team member (initialled by auditing staff) is called:", options: ["Flow Chart", "Check List", "Narrative Record", "Questionnaire"], ans: 1, reason: "A Check List is an on-the-job series of instructions completed and initialled by audit staff." },
+      { q: "3. The complete and exhaustive description of internal control recorded by the auditor is known as:", options: ["Narrative Record", "Flow Chart", "Questionnaire", "Check List"], ans: 0, reason: "A Narrative Record is a detailed written description of how the internal control system operates." },
+      { q: "4. The comprehensive series of questions issued to the client to fill is called:", options: ["Internal Control Questionnaire", "Flow Chart", "Narrative Record", "Check List"], ans: 0, reason: "An ICQ is a comprehensive set of questions completed by the client to evaluate control existence and efficiency." }
+    ]
+  },
+  6: {
+    title: "Buddy Enterprises — Strategy/Plan Revisions, Assurance Evidence, Materiality & Drawing Power",
+    trapHint: "SA 300 (Document strategy, plan, AND significant changes + reasons) • SA 320 (Performance materiality < overall materiality) • Drawing Power = Stock × (1 - Margin%).",
+    facts: `<p><strong>CA Anuj</strong> is auditing <strong>Buddy Enterprises</strong> (a partnership firm with PBT ₹15 lakhs, availing ₹10 lakhs Cash Credit from CDB Bank). During the audit, new information required revising the audit plan and strategy.</p><p>Materiality for financial statements as a whole was set at 5% of PBT (₹75,000). For Q3 ended 31st Dec 2024, stock declared to CDB Bank was ₹10 lakhs with a stipulated margin of 20%.</p>`,
+    mcqs: [
+      { q: "1. Regarding revision of audit strategy and plan during the audit, what must be documented under SA 300?", options: ["Only overall audit strategy", "Only audit plan", "Both strategy and plan", "Overall audit strategy, audit plan, and any significant changes made during the audit along with reasons"], ans: 3, reason: "SA 300 mandates documenting the overall audit strategy, audit plan, and any significant changes with reasons." },
+      { q: "2. Where is 'sufficient appropriate evidence' required to be obtained?", options: ["Only statutory audits", "Audit engagements, review engagements, and engagements examining prospective financial information", "Audit and review engagements only", "All audit engagements only"], ans: 1, reason: "All assurance engagements (audits, reviews, and prospective financial information) require sufficient appropriate evidence." },
+      { q: "3. Which statement regarding documenting materiality under SA 320 is most appropriate?", options: ["Only ₹75,000 needs documentation", "Performance materiality set higher than ₹75,000 must be documented", "Performance materiality set at LESS than overall materiality (₹75,000) must be documented along with ₹75,000", "Performance materiality at par with ₹75,000"], ans: 2, reason: "SA 320 requires documenting both overall materiality and performance materiality (which is always set lower than overall materiality)." },
+      { q: "4. Which combination best describes the three-party relationship in this audit?", options: ["Anuj & Associates, management/partners, and income tax authorities", "Team members, partners, and tax authorities", "Anuj & Associates, management/partners, and bankers", "Anuj & Associates, management/partners of Buddy Enterprises, and intended users"], ans: 3, reason: "An assurance engagement involves the practitioner, the responsible party, and intended users." },
+      { q: "5. What is the Drawing Power (DP) on ₹10 lakhs stock with a 20% margin?", options: ["DP is ₹10 lacs; withdraw up to ₹10 lacs", "DP is ₹12 lacs; withdraw up to ₹12 lacs", "DP is ₹8 lacs; withdraw up to ₹10 lacs", "DP is ₹8 lacs; withdraw up to ₹8 lacs"], ans: 3, reason: "DP = ₹10,00,000 × (1 − 0.20) = ₹8,00,000. Withdrawals are capped at ₹8 lakhs." }
+    ]
+  },
+  7: {
+    title: "Preeti Textiles Ltd. — Audit Evidence (SA 500), Confirmation Refusal & Director Travel",
+    trapHint: "SA 500 (Accounting records = GL, journals, invoices; Other info = confirmations, board minutes) • Management refusal to confirm -> evaluate valid grounds & perform alternative procedures.",
+    facts: `<p><strong>CA Arun</strong> is conducting the statutory audit of <strong>Preeti Textiles Ltd.</strong> (Trade Receivables: ₹45 crore). He reviewed the General Ledger, supplier invoices, depreciation worksheets, Board minutes, and the internal control manual.</p><p>Management requested CA Arun not to seek confirmations from two overseas customers citing ongoing disputes and confidentiality clauses. Additionally, foreign travel bills of a director travelling with family during a festival were reimbursed under 'Business Promotion Expenses'.</p>`,
+    mcqs: [
+      { q: "1. As per SA 500, 'Audit Evidence' is best defined as:", options: ["Only information in general ledger and journals", "Only external confirmations", "Information used by the auditor in arriving at conclusions on which the opinion is based, including both accounting records and other information", "Only worksheets supporting computations"], ans: 2, reason: "SA 500 defines audit evidence as all information used to arrive at conclusions, encompassing both accounting records and other information." },
+      { q: "2. Which item is classified as 'Information contained in the accounting records' under SA 500?", options: ["Minutes of Board meetings", "Written confirmations from trade receivables", "Documented internal control manual", "Supplier invoices and the General Ledger"], ans: 3, reason: "Ledgers, journals, and supplier invoices form part of the underlying accounting records." },
+      { q: "3. Which example falls under 'Other information that authenticates the accounting records'?", options: ["Reviewing Journal Entries", "Obtaining written confirmations from major trade receivables", "Scrutinizing depreciation worksheets", "Examining purchase contracts"], ans: 1, reason: "External confirmations from third parties corroborate and authenticate the accounting records." },
+      { q: "4. When management requests not to seek confirmation from overseas customers, CA Arun should:", options: ["Accept without question", "Immediately qualify the audit report", "Evaluate whether valid grounds exist and reconsider nature, timing, and extent of alternative audit procedures", "Confirm only domestic customers"], ans: 2, reason: "Under SA 505, the auditor must evaluate the validity of management's grounds and perform alternative procedures (e.g., subsequent receipts)." },
+      { q: "5. What is the most appropriate verification procedure for the Director's foreign travel expenses?", options: ["Verify all bills are in the name of the company and travel is related to business", "Check if it qualifies as revenue expenditure", "Verify it pertains to current period", "Check arithmetic accuracy only"], ans: 0, reason: "Ensuring invoices are in the company's name and supported by business purpose prevents personal family trips from being charged to the company." }
+    ]
+  },
+  8: {
+    title: "Punjab State Departments — Principles of Financial Propriety (C&AG)",
+    trapHint: "Financial Propriety: (1) Not prima facie more than occasion demands (2) No sanction to own advantage (3) Prudence as with own money (4) No benefit to particular section without policy.",
+    facts: `<p><strong>Mr. V. Sarkar</strong>, Chief Audit Officer deputed by C&amp;AG, conducted a propriety audit of Punjab State Government departments and noted four technically sanctioned expenditures:</p><ol><li>₹10 lakh spent on festival decorations and gifts, excessive for the scale of the event.</li><li>Chief Engineer (PWD) sanctioned ₹20 lakh repair work on his own residential quarters.</li><li>Health Department bought ₹75 lakh luxury office furniture while existing furniture was usable.</li><li>₹3 lakh community welfare donation to a private housing society where several departmental officers resided.</li></ol>`,
+    mcqs: [
+      { q: "1. Spending ₹10 lakh on festival decorations and gifts breaches which propriety principle?", options: ["Benefit of a particular section", "Expenditure prima facie more than the occasion demands", "Sanctioned to one's own advantage", "Unauthorised expenditure"], ans: 1, reason: "Public expenditure must not be prima facie more than what the occasion demands." },
+      { q: "2. Chief Engineer sanctioning ₹20 lakh repair on his personal residential quarters violates:", options: ["Exercise of powers for personal advantage", "Conformity with recognised policy", "Profit to recipients", "Documentary evidence rule"], ans: 0, reason: "No authority should exercise its powers of sanctioning expenditure to pass an order directly or indirectly to its own advantage." },
+      { q: "3. Purchasing ₹75 lakh luxury furniture when existing furniture was usable indicates failure to exercise:", options: ["Regularity audit compliance", "Control over documents", "Disciplinary control", "Prudence expected in spending public money"], ans: 3, reason: "Officers must exercise the same vigilance and prudence in spending public funds as a person of ordinary prudence would with their own money." },
+      { q: "4. Donating ₹3 lakh to a private housing society where officials reside violates propriety because:", options: ["Not sanctioned under regularity audit", "Benefits a specific section of the community without policy backing", "Breaches administrative limits", "Lacks documentation"], ans: 1, reason: "Public money cannot be spent for the benefit of a particular person or section of the community unless supported by a recognized policy." }
+    ]
+  },
+  9: {
+    title: "Great Point Ltd. — Audit Risk (SA 200), Overall FS Level Risk & Capital vs. Revenue",
+    trapHint: "Audit Risk = risk of expressing UNMODIFIED opinion when FS are materially misstated • Executive profit bonuses = pervasive risk at OVERALL FINANCIAL STATEMENT level.",
+    facts: `<p><strong>Great Point Ltd.</strong> reported a 25% profit jump driven by Q4 licensing contracts. The CEO and CFO earn large performance bonuses tied directly to reported net income.</p><p>Audit procedures uncovered that 15% of revenue came from a shell entity ('Alpha Systems') with a 12-month right of return and a side-letter guaranteeing a full refund. Additionally, routine development expenditure was improperly capitalized as an intangible asset.</p>`,
+    mcqs: [
+      { q: "1. Which best illustrates Audit Risk in this scenario?", options: ["Management intentionally booking fake expenses", "Auditor misclassifying an expense", "Risk that CA R expresses an unmodified opinion when Great Point Ltd.'s FS are materially misstated due to improper revenue and capitalized expense", "Competitor suing for patent infringement"], ans: 2, reason: "SA 200 defines audit risk as the risk that the auditor expresses an inappropriate (unmodified) audit opinion when the financial statements are materially misstated." },
+      { q: "2. Risk arising from CEO/CFO performance bonuses creating pressure to overstate profits is at which level?", options: ["The overall financial statement level", "Assertion level for Intangible Assets only", "Control environment level only", "Detection risk level"], ans: 0, reason: "Management bonus incentives create pervasive pressure affecting multiple accounts and assertions—an overall financial statement level risk under SA 315." },
+      { q: "3. Classifying revenue development expenditure as an Intangible Asset is a misstatement concerning:", options: ["Difference in disclosure", "Selection of accounting policies", "Fake expenses", "Charging of an item of capital expenditure to revenue or vice-versa"], ans: 3, reason: "Treating a revenue expense as a capital asset misstates both profit and non-current assets." }
+    ]
+  },
+  10: {
+    title: "Samta Tools Pvt. Ltd. — Analytical Procedures (SA 520) & Payroll Assertions",
+    trapHint: "Trend analysis = comparing current data with prior periods • Occurrence = payments only to genuine employees • Completeness = all genuine employees accounted for.",
+    facts: `<p>While auditing <strong>Samta Tools Pvt. Ltd.</strong>, the auditor compared 3 years of payroll data: employees rose from 430 → 440 → 450 (+2.3%), overtime stayed ~8,200 hrs, yet salary expense jumped 43.2% (from ₹19.2 Cr to ₹27.5 Cr).</p><p>Investigation revealed payments to employee IDs not in the master list (Occurrence concern), though attendance and HR files confirmed all genuine employees were recorded (Completeness satisfied).</p>`,
+    mcqs: [
+      { q: "1. Comparing salary expense across three years and noting a 43% jump is an example of:", options: ["Reasonableness test", "Trend analysis", "Ratio analysis", "Substantive test of details"], ans: 1, reason: "Evaluating year-on-year movement across prior periods is Trend Analysis under SA 520." },
+      { q: "2. What should the auditor's next step be after identifying this unexplained 43% trend?", options: ["Conclude increase is justified", "Ignore due to overtime", "Perform further audit procedures to investigate the cause", "Reduce audit work"], ans: 2, reason: "SA 520 requires investigating significant fluctuations that are inconsistent with other relevant information." },
+      { q: "3. Which situation most strongly indicates a risk of fictitious employees?", options: ["Salary expense increased far more than employee count", "Overtime increased slightly", "Production rose 5%", "New HR manager joined"], ans: 0, reason: "A sharp payroll spike without headcount or pay-scale increases is a classic red flag for ghost/fictitious employees." },
+      { q: "4. Which procedure BEST tests the Occurrence assertion for employee benefit expenses?", options: ["Ensuring all expenses are recorded", "Matching payroll expense with personnel records to confirm no unauthorized persons were paid", "Checking arithmetic accuracy", "Verifying heading presentation"], ans: 1, reason: "Occurrence ensures recorded payroll transactions actually pertain to genuine employees of the entity." },
+      { q: "5. Which situation BEST reflects the Completeness assertion for employee benefit expenses?", options: ["Confirming no unauthorized employees were paid", "Ensuring recorded expense relates to genuine employees", "Checking classification", "Ensuring employee benefit expenses for all personnel have been fully accounted for"], ans: 3, reason: "Completeness ensures no legitimate payroll obligations have been omitted." }
+    ]
+  },
+  11: {
+    title: "Madan Leasing Co. Ltd. — Leasing Company Audit Procedures",
+    trapHint: "Leasing Audit: Check MOA Object Clause for authority • Lessee Acceptance Letter confirms delivery in good order • Credit appraisal checks repayment ability • Retain insurance policy copies.",
+    facts: `<p><strong>Madan Leasing Co. Ltd.</strong> leased a ₹10 Crore textile machine to Sulekha Engineering Pvt. Ltd. Audit review of the lease file showed:</p><ul><li>MOA object clause authorizes leasing capital goods.</li><li>Credit appraisal file and Board resolution of lessee are on record.</li><li>Original machine invoice is filed, but <strong>no acceptance letter</strong> from the lessee and <strong>no copies of insurance policies</strong> were found in the lessor's file.</li></ul>`,
+    mcqs: [
+      { q: "1. Which audit procedure confirms whether Madan Leasing Co. is legally permitted to transact the lease?", options: ["Check the object clause of the Memorandum of Association to verify permitted activities", "Examine lease proposal form", "Examine lease agreement location clause", "Verify insurance policies"], ans: 0, reason: "Checking the MOA object clause ensures the transaction is intra vires." },
+      { q: "2. Which missing document creates an audit issue about whether the lessee accepted delivery in good order?", options: ["Invoice retained in file", "Board resolution", "Acceptance letter obtained from the lessee", "Lease proposal form"], ans: 2, reason: "The lessee's acceptance letter confirms receipt of the equipment in satisfactory working condition." },
+      { q: "3. Which procedure evaluates the lessee's ability to meet lease commitments?", options: ["Retaining invoice safely", "Checking insurance policies", "Checking subletting clause", "Verify whether there exists a procedure to ascertain credit analysis of lessee"], ans: 3, reason: "Credit appraisal/analysis assesses the lessee's financial standing and repayment capacity." },
+      { q: "4. Which control deficiency should the auditor report as missing in Madan Leasing Co.'s records?", options: ["Invoice not retained", "Board resolution absent", "Copies of insurance policies for the leased asset are not obtained", "Equipment location missing"], ans: 2, reason: "As owner of the leased asset, the lessor must obtain and retain insurance policy copies to safeguard against loss." }
+    ]
+  },
+  12: {
+    title: "Techno Industries Ltd. — Substantive Analytical Procedures, Control Risk & Flow Charts",
+    trapHint: "Comparing input % vs output % = Substantive Analytical Procedure • Unauthorized IT system access = Control Risk • Visual diagram of document flow = Flow Chart.",
+    facts: `<p><strong>Trimurti &amp; Co.</strong> audited <strong>Techno Industries Ltd.</strong>, which implemented a new Inventory Management System (IMS). Raw material value rose 35% while production increased by only 12%.</p><p>During walkthroughs, an articled trainee noticed two production supervisors had unauthorized access to alter stock quantities. To understand the IMS workflow, the audit team drew a visual diagram of material requisitions, approvals, barcode scanning, and issuance.</p>`,
+    mcqs: [
+      { q: "1. Noticing a 35% increase in raw material value alongside a 12% rise in production uses which procedure?", options: ["Test of Controls", "Substantive Analytical Procedure", "Inquiry", "Test of Details"], ans: 1, reason: "Evaluating plausible relationships between financial (raw material value) and non-financial (production) data is a substantive analytical procedure." },
+      { q: "2. Unauthorized access to the IMS by production supervisors indicates which type of risk?", options: ["Control Risk", "Business Risk", "Detection Risk", "Audit Risk"], ans: 0, reason: "Weak access controls and broken segregation of duties mean internal controls fail to prevent/detect misstatements (Control Risk)." },
+      { q: "3. Preparing a visual diagram showing document and material flow represents which evaluation tool?", options: ["Narrative Record", "Internal Control Questionnaire", "Checklist", "Flow Chart"], ans: 3, reason: "A Flow Chart is a graphic representation of an entity's processes and controls." }
+    ]
+  },
+  13: {
+    title: "Precision Industries Pvt. Ltd. — SA 315 Inquiries, SA 610 Direct Assistance & SA 530 Systematic Sampling",
+    trapHint: "SA 315 (Inquiries of internal audit/in-house counsel/IT head = Risk Assessment Procedures) • SA 610 (No direct assistance for Going Concern judgment) • SA 530 (Interval = Population / Sample Size = 100/20 = 5).",
+    facts: `<p><strong>CA Trustworthy</strong> conducted a first-time audit of <strong>Precision Industries Pvt. Ltd.</strong> He inquired of the Internal Audit Head (Mr. A), in-house legal counsel (Mr. John), and IT Head (Mr. I) to identify RMM.</p><p>He considered using internal auditors for direct assistance on: (P) vouching expense bills, (Q) tracing transactions, (R) verifying receivables ageing, and (S) evaluating management's going concern assumption. For receivables (100 accounts), he selected 20 balances by picking a random start and every 5th balance thereafter.</p>`,
+    mcqs: [
+      { q: "1. Which statement is true regarding inquiries made by CA Trustworthy?", options: ["Inquiries from John and F are risk assessment procedures", "Inquiries from A, John and I are substantive procedures", "Inquiries from A, John and I are in nature of risk assessment procedures", "Inquiries from John and F are substantive procedures"], ans: 2, reason: "Under SA 315, inquiries of internal audit, in-house counsel, and IT personnel to understand the entity and identify RMM are Risk Assessment Procedures." },
+      { q: "2. In which area is CA Trustworthy unlikely to use internal auditors for direct assistance under SA 610?", options: ["Work P (vouching)", "Work S (evaluating management's use of going concern assumption)", "Work Q (tracing)", "Work R (ageing accuracy)"], ans: 1, reason: "SA 610 prohibits using internal auditors for areas involving significant judgment, such as evaluating Going Concern." },
+      { q: "3. Which statement regarding audit evidence reliability is INCORRECT?", options: ["Sales invoices and middle-level IT inquiries are internal evidence", "Evidence from inquiry of middle-level IT personnel is more reliable than direct observation of controls by CA Trustworthy", "External confirmations are external evidence", "Internal audit reports are documentary evidence"], ans: 1, reason: "Under SA 500, direct observation by the auditor is more reliable than oral inquiry alone." },
+      { q: "4. Selecting a random starting balance and every 5th balance thereafter is which sampling method?", options: ["Block sampling", "Systematic sampling", "Monetary unit sampling", "Stratified sampling"], ans: 1, reason: "Selecting items at a fixed interval after a random start is Systematic (Interval) Sampling under SA 530." },
+      { q: "5. Choose the correct values of Population, Sampling Interval, and Sample Size respectively:", options: ["100, 5, 20", "100, 20, 5", "20, 5, 20", "20, 5, 5"], ans: 0, reason: "Population = 100; Sample Size = 20; Sampling Interval = 100 ÷ 20 = 5." }
+    ]
+  },
+  14: {
+    title: "XYZ Ltd. — Advocacy Threat, Professional Behaviour & Competence/Due Care",
+    trapHint: "Marketing client's service = Advocacy Threat • Outgoing auditor silence = breach of Professional Behaviour • Failing to advise on mandatory CFS audit = breach of Professional Competence & Due Care.",
+    facts: `<p><strong>Raavi &amp; Co.</strong> was appointed auditor of <strong>XYZ Ltd.</strong> Management asked the firm to be visibly associated with marketing its new weather-forecasting service. Raavi &amp; Co. sent a professional clearance letter to outgoing auditor Royal &amp; Co., who never replied.</p><p>During planning, Raavi &amp; Co. learned XYZ Ltd. acquired 100% shares of a subsidiary requiring Consolidated Financial Statements (CFS) audit, but failed to advise XYZ Ltd. of this statutory obligation. The team also used a yes/no/NA staff instruction list for purchase controls.</p>`,
+    mcqs: [
+      { q: "1. Being visibly associated with marketing the client's new service creates which threat?", options: ["Self-interest threat", "Familiarity threat", "Self-review threat", "Advocacy threat"], ans: 3, reason: "Promoting or endorsing a client's product/service compromises objectivity and creates an Advocacy Threat." },
+      { q: "2. Outgoing auditors Royal &amp; Co. failing to reply to professional communication breaches which fundamental principle?", options: ["Objectivity", "Professional behaviour", "Professional competence and due care", "Integrity"], ans: 1, reason: "Professional behaviour requires complying with professional standards and responding to incoming auditor communications." },
+      { q: "3. Failing to advise XYZ Ltd. regarding mandatory audit of consolidated financial statements violates:", options: ["Professional behaviour", "Integrity", "Objectivity", "Professional competence and due care"], ans: 3, reason: "Professional competence and due care require applying up-to-date statutory knowledge and advising the client properly." },
+      { q: "4. Using a series of instructions/questions initialled by audit staff to evaluate purchase controls is:", options: ["Narrative record", "Flow chart", "Check List", "Internal Control Questionnaire"], ans: 2, reason: "A Check List is a series of instructions followed and initialled by audit staff." }
+    ]
+  },
+  15: {
+    title: "Fair Bank Branch — KCC Long-Duration Crop, Sanction Breach & Savings Debit Balance",
+    trapHint: "Sugarcane = long-duration crop (NPA after 1 crop season overdue, NOT 90 days) • Branch Manager exceeding delegation = report breach • Unregularized Savings debit balance > 90 days = NPA.",
+    facts: `<p><strong>CA Mahaveer</strong> conducted the statutory branch audit of <strong>Fair Bank</strong> and noted:</p><ol><li>A ₹12 lakh KCC loan for sugarcane (10–12 month crop cycle) had no transactions for 120 days and was classified as Standard.</li><li>Branch Manager sanctioned a ₹60 lakh term loan takeover exceeding his delegation limit (Zonal Credit Committee required).</li><li>Reversal of excess interest created a ₹1.35 lakh debit balance in a Savings account, unpaid for 6 months.</li><li>Under severe time pressure, CA Mahaveer was pressured to issue an unmodified report without completing procedures.</li></ol>`,
+    mcqs: [
+      { q: "1. Which statement is most appropriate regarding the sugarcane KCC loan?", options: ["Overdue > 90 days, classify as Sub-standard", "Must be NPA due to 90 days inactivity", "Since the crop cycle exceeds 6 months (long-duration crop), it can remain Standard despite 120 days of no transactions", "Report as Doubtful"], ans: 2, reason: "Agricultural advances follow crop-season NPA norms, not the 90-day commercial norm." },
+      { q: "2. Regarding the ₹60 lakh term loan takeover sanctioned beyond branch manager authority:", options: ["Routine matter, ignore", "Reflects breach of sanctioning authority and should be reported in audit findings", "Valid up to ₹75 lakhs", "Immaterial if performing"], ans: 1, reason: "Sanctioning beyond delegated powers is a serious internal control breach that must be reported." },
+      { q: "3. How should the ₹1.35 lakh debit balance in the Savings account (unpaid for 6 months) be treated?", options: ["Classified as NPA", "Exempt from RBI norms", "Not an NPA as no credit facility was granted", "Bank cannot recover excess interest"], ans: 0, reason: "An unauthorized debit balance in a savings account remaining unregularized for > 90 days must be classified as NPA." },
+      { q: "4. Issuing an unmodified report without completing audit work due to time constraints violates:", options: ["Professional competence and due care", "Professional behaviour", "Integrity", "Objectivity"], ans: 0, reason: "Diligence and thoroughness before issuing an opinion are core to Professional Competence and Due Care." }
+    ]
+  },
+  16: {
+    title: "Arya Ltd. — Section 52 Securities Premium, Related Party Docs & Stock Composition Analysis",
+    trapHint: "Sec 52 allows writing off equity issue expenses/commission/discount • Related parties require 'arm's length' docs (no such thing as 'close length') • Component % of total stock = Stock Composition Analysis.",
+    facts: `<p><strong>Arya Ltd.</strong> raised ₹5 crore by issuing equity shares at ₹5 premium. Articled assistant Riya analysed raw materials as a percentage of total stock compared to the prior year. Audit documentation gaps were also reviewed regarding related party transactions.</p>`,
+    mcqs: [
+      { q: "1. Which statement is INCORRECT regarding utilization of Securities Premium under Section 52?", options: ["Premium received must be transferred to Securities Premium Account", "Can be applied in issuing fully paid bonus shares", "Cannot be applied in writing off expenses, commission, or discount on issue of equity shares", "Can be used for buy-back under Section 68"], ans: 2, reason: "Section 52(2)(c) explicitly permits writing off expenses, commission paid, or discount allowed on issue of shares/debentures." },
+      { q: "2. Which of the following should NOT be part of audit documentation for related party transactions?", options: ["Management representation letter", "Related party transaction policy", "Documentation showing transactions are at arm's length basis", "Documentation to show that such transactions are at close length basis"], ans: 3, reason: "'Close length basis' is a fictitious term with no recognition under SA 550 or Companies Act, 2013." },
+      { q: "3. Comparing raw materials as a percentage of total stock with the previous year is:", options: ["Consumption Analysis", "Stock Composition Analysis", "Reasonableness test", "Ratio analysis"], ans: 1, reason: "Analyzing the relative share/proportion of each inventory component in total stock is Stock Composition Analysis." }
+    ]
+  },
+  17: {
+    title: "AVR Retails Pvt. Ltd. — Audit Documentation (SA 230) & Internal Audit Reliance (SA 610)",
+    trapHint: "SA 230 (Record preparer/reviewer & secure files; post-signing changes require reason, date & author) • SA 610 (Cannot rely extensively if internal auditor lacks independence/reporting line).",
+    facts: `<p>During the audit of <strong>AVR Retails Pvt. Ltd.</strong>, an audit assistant saved working papers in unsecured folders without recording the reviewer's name. After signing the audit report, a senior team member altered the inventory sampling sheet without recording the date or reason. Meanwhile, the company's internal auditor does not report to senior management/TCWG, and discovered an automated software glitch failing to charge 12% overdue interest.</p>`,
+    mcqs: [
+      { q: "1. Which non-compliance under SA 230 was committed by the audit assistant?", options: ["Completing file within 60 days", "Using standard templates", "Omitting reviewer's name and saving files in unsecured folders", "Preparing electronic work papers"], ans: 2, reason: "SA 230 requires documentation to identify who performed and reviewed the work and to protect confidentiality/security." },
+      { q: "2. What is the appropriate response to altering the inventory testing sheet after signing the audit report?", options: ["Permit to improve quality", "Permit since outcome is unchanged", "Such changes should not be permitted unless reason and date (and who made them) are recorded", "Delete both versions"], ans: 2, reason: "Under SA 230, post-report modifications require documenting specific reasons, when, and by whom they were made." },
+      { q: "3. Does reporting the software glitch failing to charge 12% interest fall within internal audit scope?", options: ["No, involves customers", "Yes, as it relates to internal control failures", "No, financial audit only", "Only if requested"], ans: 1, reason: "Evaluating automated system controls and reporting control failures is a core internal audit function." },
+      { q: "4. Can the statutory auditor rely extensively on the internal auditor when they don't report to higher management and RMM is high?", options: ["No, independence and objectivity are compromised", "Yes, always", "Yes, if documented", "Yes, based on past experience"], ans: 0, reason: "Under SA 610, lack of organizational status/reporting to TCWG compromises objectivity, precluding extensive reliance." }
+    ]
+  },
+  18: {
+    title: "NextGen Appliances Pvt. Ltd. — Flood Inventory (SA 501), Revenue Cut-Off & AS-10",
+    trapHint: "SA 501 (Flood prevents attendance -> perform alternative procedures) • AS 9 (Billed Mar 30, dispatched Apr 2 -> defer revenue to April) • AS 10 (Training & inauguration = revenue expense).",
+    facts: `<p><strong>CA Adhya</strong> audited <strong>NextGen Appliances Pvt. Ltd.</strong> and noted: (1) Flooding prevented attendance at year-end inventory count (₹95 lakhs); (2) Goods billed on 30th March 2025 were dispatched on 2nd April 2025; (3) ₹5 lakhs for employee training and inauguration was capitalized into machinery; (4) A ₹20 lakh creditor did not respond to confirmation.</p>`,
+    mcqs: [
+      { q: "1. What should CA Adhya do regarding the ₹95 lakh inventory at the flooded warehouse?", options: ["Ignore as immaterial", "Issue adverse opinion", "Perform alternative audit procedures to obtain sufficient appropriate audit evidence", "Accept written representation alone"], ans: 2, reason: "When attendance is impracticable due to unforeseen events like floods, SA 501 requires performing alternative audit procedures." },
+      { q: "2. What is the conclusion for sales billed on 30th March but dispatched on 2nd April?", options: ["Recognize in March by invoice date", "Revenue should be deferred to April since ownership and control did not transfer before year-end", "Treat as minor timing difference", "No action needed"], ans: 1, reason: "Under AS 9, revenue cannot be recognized before risks, rewards, and control pass upon dispatch." },
+      { q: "3. How should the ₹5 lakhs spent on employee training and inauguration be treated?", options: ["Recommend reclassification of ₹5 lakhs as revenue expenditure", "Accept capitalization", "Ignore as immaterial", "Ask CFO for certificate"], ans: 0, reason: "AS 10 excludes staff training and inauguration costs from the cost of PPE." },
+      { q: "4. Which is NOT a valid alternative audit procedure for non-response from a debtor/creditor?", options: ["Examining subsequent cash receipts/payments", "Reviewing sales/purchase orders", "Verification of Board resolution for the amount", "Examining related invoices and delivery documents"], ans: 2, reason: "A Board resolution does not verify third-party existence or settlement of trade balances." }
+    ]
+  },
+  19: {
+    title: "ABC Pvt. Ltd. & CIC Bank — Shareholding Threat, Integrity & Govt. Guarantee",
+    trapHint: "Holding shares in audit client = Self-Interest Threat • Misleading disclosures = Integrity breach • Central Govt guaranteed advance (uninvoked) = Standard for provisioning, NPA for Income Recognition • Warehouse = Mortgage; CC ₹4.50 Cr (< ₹5 Cr) = no mandatory stock audit.",
+    facts: `<p><strong>CA Maya</strong> bought stock in audit client <strong>ABC Pvt. Ltd.</strong>, hoping an unmodified opinion would boost share prices. CEO Puneet asked partners to modify disclosures to mislead investors.</p><p>In the concurrent branch audit of <strong>CIC Bank</strong>: (1) PV Ltd. (Central Govt guaranteed, uninvoked) had no recovery for 18 months; (2) CWP Traders was sanctioned ₹4.50 Crore Cash Credit against a warehouse and stock.</p>`,
+    mcqs: [
+      { q: "1. CA Maya holding stock in ABC Pvt. Ltd. creates which threat to independence?", options: ["Self-interest Threat", "Self-review Threat", "Advocacy Threat", "Familiarity Threat"], ans: 0, reason: "Direct financial interest in an audit client creates a severe Self-Interest Threat." },
+      { q: "2. Agreeing to CEO Puneet's request to modify disclosures in a misleading way violates:", options: ["Integrity", "Objectivity", "Confidentiality", "Professional Competence and Due Care"], ans: 0, reason: "Integrity requires straightforwardness, honesty, and never being associated with misleading financial statements." },
+      { q: "3. Is CIC Bank's decision not to apply NPA or income recognition norms to Central Govt guaranteed PV Ltd. valid?", options: ["Correct not to apply NPA provisioning norms, but exemption is NOT available for income recognition norms", "Not correct for NPA norms, but exempt for income recognition", "Correct for both", "Incorrect for both"], ans: 0, reason: "Uninvoked Central Govt guaranteed advances remain Standard for provisioning, but interest cannot be recognized on accrual basis once overdue > 90 days." },
+      { q: "4. What security is created on the warehouse, and is a stock audit mandatory for CWP Traders (₹4.50 Cr CC)?", options: ["Pledge; stock audit mandatory", "Mortgage; stock audit mandatory", "Pledge; stock audit not mandatory", "Mortgage; stock audit not mandatory"], ans: 3, reason: "Immovable property (warehouse) creates a Mortgage; RBI mandates stock audits for funded exposure > ₹5 Crore (here ₹4.50 Cr)." }
+    ]
+  },
+  20: {
+    title: "Simi Pvt. Ltd. — Professional Skepticism, Bookkeeping Threat & Reasonable Assurance",
+    trapHint: "Relying solely on MRL without procedures = lack of Professional Skepticism • Bookkeeping for audit client = Self-Review Threat • Audit provides Reasonable (not absolute) assurance • Audit file can be physical OR electronic.",
+    facts: `<p><strong>Mohan &amp; Associates</strong> accepted the audit of <strong>Simi Pvt. Ltd.</strong> Outgoing auditor Veer &amp; Co. failed to respond to professional communication. Partner Mr. A relied solely on a management representation letter for tax appeals without performing other procedures, declined a request to perform bookkeeping services, and believed audit files must mandatorily be in paper form.</p>`,
+    mcqs: [
+      { q: "1. Outgoing auditor Veer &amp; Co. failing to reply breaches which fundamental principle?", options: ["Objectivity", "Integrity", "Professional behaviour", "Professional competence and due care"], ans: 2, reason: "Failing to respond to incoming auditor inquiry breaches Professional Behaviour." },
+      { q: "2. Relying solely on a management representation letter without performing audit procedures shows a lack of:", options: ["Professional Skepticism", "Objectivity", "Integrity", "Professional Behaviour"], ans: 0, reason: "SA 200 & SA 580 state MRLs are corroborative only and cannot substitute for substantive audit evidence." },
+      { q: "3. Accepting accounting and bookkeeping services for an audit client creates which threat?", options: ["Self-interest threat", "Self-review threat", "Confidentiality", "Intimidation threat"], ans: 1, reason: "Auditing financial records prepared by the firm itself creates a Self-Review Threat." },
+      { q: "4. Investor Mr. Raj assumes the audit guarantees zero risk of loss. Which statement is correct?", options: ["Audited FS provide absolute assurance", "Audited FS provide reasonable assurance; it does not guarantee complete accuracy or investment safety", "Neither is correct", "Both are correct"], ans: 1, reason: "Due to inherent limitations under SA 200, an audit provides reasonable, not absolute, assurance." },
+      { q: "5. Which statement regarding the form of an audit file under SA 230 is correct?", options: ["Must be kept in both physical & electronic form", "Physical form only", "Audit file may be kept in physical or electronic form", "Electronic form only"], ans: 2, reason: "SA 230 permits maintaining audit documentation on paper, electronic, or other media." }
+    ]
+  }
+};
+
+// Complete metadata index for CS 21..70 so every single chip CS 1..70 opens a rich interactive scenario
+const REMAINING_AUDIT_META = {
+  21: { ch: 2, sa: "SA 300", title: "Happy Limited — Strategy vs. Plan & Prior-Period Control Reliance (SA 330)", trap: "Strategy & plan are interrelated (not strictly sequential) • Unusual transactions relate to risk ID, not prior control reliance." },
+  22: { ch: 4, sa: "SA 501", title: "Sweet Aroma Pvt. Ltd. — Physical Inventory Attendance & Job-Work Stock", trap: "Travel distance/cost is NOT a valid excuse to skip physical count • Inspection proves existence & condition, NOT ownership." },
+  23: { ch: 1, sa: "SA 200", title: "Best Limited — Cash Risk, Professional Skepticism & Inherent Limitations", trap: "Concentrated cash authority requires heightened skepticism • Audits face inherent limitations causing unavoidable detection risk." },
+  24: { ch: 1, sa: "SA 200", title: "Moon Group — Auditor's Sole Responsibility & Evaluating Internal Audit Objectivity", trap: "Principal auditor holds sole opinion responsibility • Technical training measures competence, NOT objectivity." },
+  25: { ch: 2, sa: "SA 300", title: "Venus Ltd. — Overall Audit Strategy & Performance Materiality (SA 320)", trap: "Overall Audit Strategy sets scope, timing & direction • Number of employees is NOT a valid financial benchmark for materiality." },
+  26: { ch: 3, sa: "SA 315, SA 330", title: "Onda Group of Hotels — Control Risk, Compensating IT Controls & Risk Procedures", trap: "Audit risk does NOT include expressing modified opinion when FS are clean • External confirmation is substantive, not RAP." },
+  27: { ch: 5, sa: "Theory & AS", title: "Octopus Ltd. — Contingent Liabilities (AS 29), Third-Party Stock & Liabilities", trap: "Stock held by third parties on entity's behalf MUST be included • Owner's funds are equity, not external liabilities." },
+  28: { ch: 4, sa: "SA 520", title: "Fabric Manufacturer — Selecting Items for Testing, Confirmations & GST Analytical Check", trap: "Three selection methods: 100%, specific items, sampling • Confirmation replies must go directly to auditor, not client." },
+  29: { ch: 7, sa: "SA 580", title: "Techie Solutions Ltd. — Percentage of Completion, Related Parties & Post-Year-End Verdict", trap: "Arm's length RPTs still require disclosure • Court verdict after year-end on existing suit is an adjusting event." },
+  30: { ch: 5, sa: "Theory & AS", title: "XYZ Ltd. — Capital Repairs, Software (AS 26), Impairment (AS 28) & Research Phase", trap: "Research phase costs must be expensed • Derecognized intangibles cease amortization from deletion date." },
+  31: { ch: 4, sa: "SA 520", title: "Sun Private Limited — Ratio Analysis, Working Paper Ownership & Unbilled Challans", trap: "Working papers belong to the AUDITOR • Unbilled dispatched challans understate Gross Receipts & Debtors (not inventory)." },
+  32: { ch: 2, sa: "SA 300", title: "PQR & Co. — Preliminary Engagement Activities, Non-Audit Business Risk & Audit Programme", trap: "Preliminary activities check ethics/independence (SA 220) & terms (SA 210) • Non-audit risk = litigation/reputation loss." },
+  33: { ch: 10, sa: "Theory & RBI Norms", title: "Sewa Bank Ltd. & Pioneer Textiles — Borrower-Wise NPA, Staff Loans & Share Capital", trap: "NPA classification is BORROWER-wise (all loans of Raju become NPA) • Staff advances go under 'Other Assets'." },
+  34: { ch: 1, sa: "Theory", title: "JACK & Co. Training — Review Engagement Assurance, Evidence Reliability & Control Risk", trap: "Quarterly review provides LIMITED assurance • Post-BS fire loss is not a reporting-date misstatement." },
+  35: { ch: 4, sa: "SA 530", title: "KDR & Associates — Sample Size Drivers, Projected Misstatements & Block Sampling", trap: "Population size barely affects control sample size once large • If projected + anomalous > tolerable, sample fails." },
+  36: { ch: 4, sa: "SA 501", title: "Sunlight Ltd. — Inventory Ownership vs. Existence, Qualifying MRL & Final File Assembly", trap: "Physical count proves existence, invoices/POs prove ownership • Only administrative changes allowed during final assembly." },
+  37: { ch: 4, sa: "Theory (Assertions)", title: "Benuka Furniture Ltd. — Positive Confirmations, Haphazard Sampling & Cut-Off", trap: "Positive confirmation asks customer to reply whether balance tallies • Checking next-year exclusion tests Cut-off." },
+  38: { ch: 2, sa: "Theory", title: "Nath Shah & Associates — Tailored Audit Programmes, Sec 54/66 SR & SA 610", trap: "One single audit programme cannot fit diverse industries • Both Sweat Equity (Sec 54) and Capital Reduction (Sec 66) need SR." },
+  39: { ch: 4, sa: "SA 505", title: "Twist and Spin Limited — Negative Confirmations, Share Options & Cut-Off Tests", trap: "Negative confirmations cannot be sole procedure when RMM is high & balances are few/large • Share Options go under Reserves & Surplus." },
+  40: { ch: 2, sa: "Theory", title: "Oval Services Ltd. — Dropping Petty Cash Checks, Revaluation ≥10% & LLP Audit Limits", trap: "PPE revaluation change disclosed if ≥ 10% • LLP audit mandatory if Turnover > ₹40L OR Contribution > ₹25L." },
+  41: { ch: 10, sa: "Theory & RBI Norms", title: "XYZ Bank Coimbatore — D1 (25%) & D2 (40%) Provisioning & Borrower-Wise NPA", trap: "Doubtful up to 1 yr (D1) = 25% secured; D2 (1–3 yrs) = 40% secured • Borrower-wise NPA turns Car Loan NPA too." },
+  42: { ch: 7, sa: "SA 560", title: "MCP Associates — Subsequent Events Duty, Third-Party Stock & Recalculation", trap: "Auditor must actively perform procedures up to audit report date • Currency conversion check = Recalculation." },
+  43: { ch: 4, sa: "Theory (Assertions)", title: "ANJ Industries — 100% Tests of Details, Measurement Assertion & Implicit Assertions", trap: "Assertions are implicit representations by MANAGEMENT, not the auditor • Discount/TDS accuracy = Measurement." },
+  44: { ch: 9, sa: "Theory (LLP/Trust)", title: "Blitz Products LLP — DPIN, LLP Audit Thresholds, Audit Trail & Form 11/8 Deadlines", trap: "LLP designated partners need DPIN; ROC is regulator • Audit trail software not mandatory for LLPs • Form 11 due in 60 days." },
+  45: { ch: 5, sa: "Theory & AS", title: "Royal Constructions Ltd. — Obsolete Stock NRV, PPE Testing Proceeds & Fee Dependence", trap: "Obsolete stock valued at NRV (₹50k) • PPE cost deducts sample sale proceeds (₹1.05L + ₹1.25L - ₹0.35L = ₹1.95L)." },
+  46: { ch: 5, sa: "Theory & AS", title: "Energy Synergy Ltd. — AS-10 Exclusions, ICQ, Occurrence & Stratified Sampling", trap: "Introductory/promotional & general overheads excluded from PPE • Dividing receivables into 4 value strata = Stratified Sampling." },
+  47: { ch: 7, sa: "SA 450", title: "Cheap Cost Pvt. Ltd. — Post-Year-End Fire Disclosure & Aggregate Materiality", trap: "Post-BS fire = Notes disclosure • ₹10L + ₹20L = ₹30L aggregate > ₹25L materiality (5% of ₹5Cr PBT) -> Material!" },
+  48: { ch: 10, sa: "Theory & RBI Norms", title: "PST Bank Chandigarh — Sec 141(3)(d)(ii), Confidentiality, Stock Audit & FLC", trap: "Sec 141(3)(d)(ii) addresses Self-Interest Threat • FLC is a non-funded facility earning commission (Other Income)." },
+  49: { ch: 10, sa: "Theory & RBI Norms", title: "CBF Bank — Out of Order Account, State vs. Central Govt Guarantee, DP & Security Erosion", trap: "State Govt guaranteed loan overdue > 90 days is NPA for BOTH provisioning & income • Security < 10% = straight Loss Asset." },
+  50: { ch: 4, sa: "SA 530", title: "Priority Limited — Strategy vs. Plan, PBT Materiality & Tolerable Misstatement", trap: "Cash & equivalents procedures belong to Audit Plan, not Strategy • Higher tolerable misstatement DECREASES sample size." },
+  51: { ch: 9, sa: "Theory (LLP/Trust)", title: "Bandhu Charitable Trust — Engagement Letter (SA 210), Vehicle Title & Creditor Dispute", trap: "Engagement letter sent by AUDITOR to client • Vehicles in trustees' name violate Rights & Obligations." },
+  52: { ch: 5, sa: "Theory & AS", title: "Pluto Limited — Proposed Dividend (AS 4), Direct Confirmations & Earmarked Bank Balances", trap: "Dividend declared after BS date is NOT a BS liability (disclose in notes) • Unpaid dividend bank balance shown separately." },
+  53: { ch: 11, sa: "SA 210", title: "Watch IT India Pvt. Ltd. — Pre-Acceptance Scope Limitation, Preconditions & Revision", trap: "Management imposing scope limitation before acceptance -> DO NOT accept engagement • Modest business change does not require revision." },
+  54: { ch: 8, sa: "SA 299, SA 705", title: "GHB Ltd. — Scope Limitation Opinion (SA 705), Employee Disclosures & Fee Dependence", trap: "Impracticable inventory count + no alternative evidence -> Modify opinion under SA 705 • Undue fee dependence = Self-Interest Threat." },
+  55: { ch: 8, sa: "SA 299, SA 705", title: "KRISH & Co. — Joint Audit Disagreement, Sec 52 & Co-operative Charity Limit", trap: "Dissenting joint auditor issues SEPARATE report with cross-reference • Co-op charitable contribution capped at 10% of net profits." },
+  56: { ch: 7, sa: "SA 570", title: "Mega Power Ltd. — Going Concern Material Uncertainty & Unreliable MRL", trap: "Material uncertainty properly disclosed -> Unmodified opinion + MURGC section • Unreliable MRL -> Disclaimer of opinion (SA 705)." },
+  57: { ch: 5, sa: "Theory & AS", title: "Kailash Ltd. — Pledged Title Deeds, Post-Year-End Credit Notes & Drawing Power", trap: "Title deeds pledged with bank -> obtain lender confirmation • Post-year-end credit notes may reverse fictitious year-end sales." },
+  58: { ch: 7, sa: "SA 265", title: "CA Neel — Control Observation, Significant Deficiencies & Written Communication", trap: "Observation provides direct evidence of control application • SA 265 requires written communication of significant deficiencies + potential effects." },
+  59: { ch: 4, sa: "SA 530", title: "Hill Ltd. — Identifying 4 Sampling Techniques, Trend Analysis & Third-Party Stock", trap: "Random table = Random; Unstructured = Haphazard; >₹8,000 = Monetary Unit; First 200 = Block." },
+  60: { ch: 11, sa: "SA 210", title: "Fox India Limited — Revision of Engagement Letter, Scope & SA 560 Minutes Review", trap: "Change of engagement partner does NOT require revising engagement letter • SA 560 requires reading minutes AFTER BS date." },
+  61: { ch: 4, sa: "SA 550, SA 610", title: "CA F — Data Center IT Controls, Related Party Records & Consumption Analysis", trap: "Production system processing = Data center & network operations • Inventory records do not reveal related parties." },
+  62: { ch: 10, sa: "Theory & RBI Norms", title: "HFC Bank — Consortium Recovery, Central Govt Guarantee, Mortgage & Security Erosion", trap: "Consortium NPA depends on INDIVIDUAL member bank's recovery record • Security < 10% -> straight Loss Asset." },
+  63: { ch: 9, sa: "Theory (Govt Audit)", title: "Government Infrastructure Budget — Matching All 5 Types of Public Expenditure Audits", trap: "No approval = Audit of Sanctions; Benefits achieved = Performance Audit; No budget = Provision of Funds; Rules = Rules & Orders." },
+  64: { ch: 11, sa: "Theory (Principles)", title: "InnoTech Startup — Integrity, Familiarity Threat & Confidentiality", trap: "Window-dressing numbers violates Integrity • Family terms with CEO = Familiarity Threat • Unauthorized disclosure = Confidentiality breach." },
+  65: { ch: 10, sa: "Theory & RBI Norms", title: "Nationalised Bank Branch — Non-Funded Facilities, SA 330 & SMA Jottings", trap: "Letters of Credit & Bank Guarantees = Non-funded • SMA jottings flag incipient stress before standard accounts slip into NPA." },
+  66: { ch: 4, sa: "Theory (Assertions)", title: "Wire Ltd. — Payroll Occurrence, Inventory Cut-Off, Rights & Obligations & Valuation", trap: "Excluding unauthorized staff = Occurrence • Year-end boundary regardless of location = Cut-off • Lower of cost/NRV = Valuation." },
+  67: { ch: 11, sa: "Theory (Threats)", title: "Nagar & Co. — Classifying All 4 Independence Threats", trap: "Non-audit + audit = Self-review; Indirect financial interest = Self-interest; Expensive gifts = Familiarity; Replacement threat = Intimidation." },
+  68: { ch: 4, sa: "Theory (Assertions)", title: "Elite Fashions — Tests of Transactions, Existence, Substantive Analytics & Inspection", trap: "Invoice vouching = Tests of Transactions; Genuineness of receivables = Existence; Title deed review = Inspection." },
+  69: { ch: 11, sa: "Theory (Threats)", title: "MA & Associates — Stock Ownership, Monetary Unit Sampling, Self-Review & Integrity", trap: "Value-weighted selection favouring larger balances = Monetary Unit Sampling • Reviewing own cost method = Self-Review Threat." },
+  70: { ch: 4, sa: "SA 520", title: "SAR Industries Pvt. Ltd. — Social Acquaintance, High Detection Risk, GP Ratio & Trend", trap: "Mere social acquaintance ≠ mandatory familiarity threat • First-year audit + 2x turnover = High detection risk • GP fell 25% to 20%." }
+};
+
+function buildAllAuditCases() {
+  const cases = [];
+  for (let num = 1; num <= 70; num++) {
+    let chNo = 1, saTag = "SA 200";
+    for (const ch of AUDIT_CHAPTERS) {
+      for (const r of ch.rows) {
+        if (r.cases.includes(num)) {
+          chNo = ch.no;
+          saTag = r.sa;
+          break;
+        }
+      }
+    }
+    if (DETAILED_AUDIT_CASES[num]) {
+      const d = DETAILED_AUDIT_CASES[num];
+      cases.push({
+        id: `audit_${num}`,
+        subject: "audit",
+        num,
+        chapter: chNo,
+        sa: saTag,
+        title: d.title,
+        trapHint: d.trapHint,
+        facts: d.facts,
+        mcqs: d.mcqs
+      });
+    } else {
+      const m = REMAINING_AUDIT_META[num];
+      const chObj = AUDIT_CHAPTERS.find(c => c.no === chNo);
+      const otherChs = AUDIT_CHAPTERS.filter(c => c.no !== chNo).slice(0, 3).map(c => `Ch. ${c.no}: ${c.title}`);
+      const distractors = ["SA 230 / Documentation", "SA 570 / Going Concern", "SA 705 / Modified Opinion", "SA 210 / Engagement Terms"].filter(x => !x.includes(saTag)).slice(0, 3);
+      cases.push({
+        id: `audit_${num}`,
+        subject: "audit",
+        num,
+        chapter: chNo,
+        sa: saTag,
+        title: m.title,
+        trapHint: m.trap,
+        facts: `<p><strong>ICAI Booklet — Case Scenario ${num}:</strong> ${m.title}</p><p><strong>Primary Study Material Mapping:</strong> Chapter ${chNo} (${chObj ? chObj.title : ""}) — <code>${saTag}</code>.</p><p><strong>Core Exam Rule &amp; ICAI Trap Focus:</strong> ${m.trap}</p><p style="color:var(--text-muted);font-size:12.5px;">Tip: Use <strong>+ Import CS</strong> in the top bar anytime to paste full custom MCQ sets for this scenario.</p>`,
+        mcqs: [
+          {
+            q: `1. Which ICAI Study Material Chapter does Case Scenario ${num} primarily belong to?`,
+            options: [`Ch. ${chNo}: ${chObj ? chObj.title : ""}`, otherChs[0], otherChs[1], otherChs[2]],
+            ans: 0,
+            reason: `Case Scenario ${num} (${m.title}) is primarily mapped to Chapter ${chNo}: ${chObj ? chObj.title : ""}.`
+          },
+          {
+            q: `2. Which Standard on Auditing (SA) / Theory framework governs Case Scenario ${num}?`,
+            options: [distractors[0], saTag, distractors[1], distractors[2]],
+            ans: 1,
+            reason: `Core takeaway for CS ${num}: ${m.trap}`
+          }
+        ]
+      });
+    }
+  }
+  return cases;
+}
+
+const TAX_AND_SM_CASES = [
+  {
+    id: "tax_1", subject: "tax", num: 1, chapter: 1, sa: "Sec 6 & Sec 115BAC",
+    title: "Residential Status & Default New Tax Regime (Sec 115BAC)",
+    trapHint: "Check Indian income > ₹15 lakhs for 120-day rule • Under Sec 115BAC, standard deduction is ₹75,000 for salaried individuals.",
+    facts: `<p><strong>Mr. Aarav</strong>, an Indian citizen, left India for employment abroad on 18th September 2025. His total income from Indian sources during FY 2025-26 is ₹18,50,000, including salary of ₹12,00,000.</p>`,
+    mcqs: [
+      { q: "1. What is Mr. Aarav's residential status for AY 2026-27?", options: ["Resident and Ordinarily Resident", "Resident but Not Ordinarily Resident", "Non-Resident", "Deemed Resident"], ans: 2, reason: "Leaving India for employment requires 182 days stay in India; stay from Apr 1 to Sep 18 is 171 days (< 182 days), making him Non-Resident." },
+      { q: "2. What is the standard deduction available under default Sec 115BAC for salaried income?", options: ["₹50,000", "₹75,000", "₹1,00,000", "Nil"], ans: 1, reason: "Finance (No. 2) Act, 2024 enhanced standard deduction under Sec 115BAC to ₹75,000." }
+    ]
+  },
+  {
+    id: "tax_2", subject: "tax", num: 2, chapter: 1, sa: "Sec 194C / 194J / 40(a)(ia)",
+    title: "TDS Applicability & Disallowance under PGBP",
+    trapHint: "Technical services attract 10% TDS under Sec 194J(1)(b); call centre/royalty/fees for technical services = 2% under Sec 194J(1)(a). Disallowance = 30% for resident payees.",
+    facts: `<p><strong>Zenith Pvt. Ltd.</strong> paid ₹4,00,000 to a resident technical consultant for engineering design without deducting TDS, and deposited the TDS after the due date of filing return u/s 139(1).</p>`,
+    mcqs: [
+      { q: "1. What percentage of ₹4,00,000 will be disallowed u/s 40(a)(ia) for FY 2025-26?", options: ["100% (₹4,00,000)", "30% (₹1,20,000)", "50% (₹2,00,000)", "Nil"], ans: 1, reason: "Under Sec 40(a)(ia), 30% of expenditure paid to a resident without timely TDS deposit is disallowed." }
+    ]
+  },
+  {
+    id: "tax_3", subject: "tax", num: 3, chapter: 2, sa: "Sec 16 & Sec 17(5) CGST",
+    title: "Input Tax Credit Eligibility & Blocked Credits",
+    trapHint: "Sec 17(5) blocks ITC on motor vehicles (seating ≤ 13) unless used for further supply, passenger transport, or driving training.",
+    facts: `<p><strong>Metro Logistics Ltd.</strong> purchased a passenger car (seating capacity 5) for its Managing Director's official travel (GST ₹1,80,000) and a goods transport truck (GST ₹3,20,000).</p>`,
+    mcqs: [
+      { q: "1. How much Input Tax Credit (ITC) can Metro Logistics Ltd. claim?", options: ["₹5,00,000", "₹3,20,000", "₹1,80,000", "Nil"], ans: 1, reason: "ITC on motor vehicles for transportation of goods (truck) is fully allowed; passenger cars (≤ 13 seats) for executive use are blocked u/s 17(5)." }
+    ]
+  },
+  {
+    id: "tax_4", subject: "tax", num: 4, chapter: 2, sa: "Sec 12 & Sec 15 CGST",
+    title: "Time & Value of Supply of Goods",
+    trapHint: "For supply of goods, advances are NOT taxed at receipt (Notification 66/2017); time of supply is invoice date or last date to issue invoice.",
+    facts: `<p><strong>Alpha Traders</strong> received an advance of ₹1,00,000 on 10th March for supply of goods, removed the goods on 28th March, and issued the tax invoice on 29th March.</p>`,
+    mcqs: [
+      { q: "1. What is the Time of Supply for the goods?", options: ["10th March", "28th March", "29th March", "31st March"], ans: 1, reason: "For goods, tax is not payable on advance; last date for issuing invoice is date of removal (28th March), which is earlier than actual invoice date (29th March)." }
+    ]
+  },
+  {
+    id: "sm_1", subject: "sm", num: 1, chapter: 1, sa: "Porter's Five Forces",
+    title: "Industry Structure & Competitive Rivalry Analysis",
+    trapHint: "Low switching costs + undifferentiated products = High Bargaining Power of Buyers & High Competitive Rivalry.",
+    facts: `<p><strong>QuickBite Delivery</strong> operates in a hyperlocal food delivery market where customers face zero switching costs across apps, restaurant partners list on all platforms simultaneously, and price discounting is intense.</p>`,
+    mcqs: [
+      { q: "1. Which two forces under Porter's Five Forces model are highest in QuickBite's industry?", options: ["Threat of Substitutes & Supplier Power", "Bargaining Power of Buyers & Competitive Rivalry", "Threat of New Entrants & Supplier Power", "Supplier Power & Government Regulation"], ans: 1, reason: "Zero customer switching costs empower buyers, while undifferentiated platforms trigger intense competitive rivalry." }
+    ]
+  },
+  {
+    id: "sm_2", subject: "sm", num: 2, chapter: 1, sa: "SWOT & TOWS Matrix",
+    title: "Matching Internal Capabilities with External Opportunities",
+    trapHint: "SO (Maxi-Maxi) = Strengths + Opportunities • WT (Mini-Mini) = Weaknesses + Threats.",
+    facts: `<p><strong>SolarGrid India</strong> possesses proprietary high-efficiency battery patents (Strength) and faces a newly announced government solar subsidy scheme (Opportunity).</p>`,
+    mcqs: [
+      { q: "1. Which TOWS strategic quadrant applies to SolarGrid India?", options: ["SO (Maxi-Maxi) Strategy", "WO (Mini-Maxi) Strategy", "ST (Maxi-Mini) Strategy", "WT (Mini-Mini) Strategy"], ans: 0, reason: "Leveraging internal strengths (patents) to capitalize on external opportunities (subsidy) is an SO (Maxi-Maxi) strategy." }
+    ]
+  },
+  {
+    id: "sm_3", subject: "sm", num: 3, chapter: 2, sa: "Ansoff's Growth Matrix",
+    title: "Product-Market Expansion Strategy",
+    trapHint: "Existing Product + New Market = Market Development • New Product + New Market = Diversification.",
+    facts: `<p><strong>PureBrew Coffee</strong>, an established specialty coffee chain in South India, decides to launch its existing coffee outlets across Tier-1 cities in North India and the Middle East.</p>`,
+    mcqs: [
+      { q: "1. Which growth strategy under Ansoff's Matrix is PureBrew pursuing?", options: ["Market Penetration", "Product Development", "Market Development", "Conglomerate Diversification"], ans: 2, reason: "Selling existing products into new geographical markets is Market Development." }
+    ]
+  },
+  {
+    id: "sm_4", subject: "sm", num: 4, chapter: 2, sa: "BCG Growth-Share Matrix",
+    title: "Portfolio Resource Allocation (Stars, Cash Cows, Question Marks, Dogs)",
+    trapHint: "High Market Share + Low Industry Growth = Cash Cow (generates surplus cash to fund Stars & Question Marks).",
+    facts: `<p><strong>Apex Conglomerate's</strong> legacy cement division commands a 42% market share in a mature, slow-growing regional market (2% annual growth), generating steady surplus cash flows.</p>`,
+    mcqs: [
+      { q: "1. How is the cement division classified in the BCG Matrix?", options: ["Star", "Cash Cow", "Question Mark", "Dog"], ans: 1, reason: "High relative market share in a low-growth industry defines a Cash Cow." }
+    ]
+  }
+];
+
+const BUILT_IN_CASES = [...buildAllAuditCases(), ...TAX_AND_SM_CASES];
+
+// ============================================================================
+// 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+// ============================================================================
+const STORAGE_KEY = "ca_inter_case_solver_v2";
+
+let state = {
+  subject: "audit",      // "audit" | "tax" | "sm" | "hub"
+  tab: "chapters",       // "chapters" | "list" | "solver" | "quickie" | "exam" | "takeaways"
+  layoutMode: "split",   // "split" | "stacked"
+  activeCaseId: "audit_1",
+  filterChapter: "all",
+  filterStatus: "all",
+  searchQuery: "",
+  quickieScope: "audit",
+  answers: {},           // { "audit_1_0": { selected: 1, correct: true } }
+  bookmarks: {},         // { "audit_1": true }
+  hintsOpen: {},         // { "audit_1": true }
+  takeaways: [],         // [{ id, subject, caseNum, sa, title, question, note, date }]
+  customCases: [],
+  externalUrls: { tax: "", sm: "" },
+  exam: null,
+  quickie: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+      if (!state.externalUrls) state.externalUrls = { tax: "", sm: "" };
+      if (!Array.isArray(state.takeaways)) state.takeaways = [];
+      if (!Array.isArray(state.customCases)) state.customCases = [];
+    }
+  } catch (e) {
+    console.warn("State load skipped:", e);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn("State save failed:", e);
+  }
+}
+
+function getAllCases(subj) {
+  const all = [...BUILT_IN_CASES, ...state.customCases];
+  return subj ? all.filter(c => c.subject === subj) : all;
+}
+
+function getChaptersForSubject(subj) {
+  if (subj === "audit") return AUDIT_CHAPTERS;
+  if (subj === "tax") return TAX_CHAPTERS;
+  if (subj === "sm") return SM_CHAPTERS;
+  return [];
+}
+
+function getCaseProgress(c) {
+  const total = c.mcqs ? c.mcqs.length : 0;
+  let answered = 0, correct = 0, wrong = 0;
+  for (let i = 0; i < total; i++) {
+    const rec = state.answers[`${c.id}_${i}`];
+    if (rec) {
+      answered++;
+      if (rec.correct) correct++;
+      else wrong++;
+    }
+  }
+  let status = "unsolved";
+  if (total > 0 && correct === total) status = "solved";
+  else if (wrong > 0) status = "mistakes";
+  else if (answered > 0) status = "partial";
+  return { total, answered, correct, wrong, status };
+}
+
+function getSubjectStats(subj) {
+  const list = getAllCases(subj);
+  let totalMcqs = 0, solvedMcqs = 0, correctMcqs = 0, solvedCases = 0;
+  list.forEach(c => {
+    const p = getCaseProgress(c);
+    totalMcqs += p.total;
+    solvedMcqs += p.answered;
+    correctMcqs += p.correct;
+    if (p.status === "solved") solvedCases++;
+  });
+  return { totalCases: list.length, solvedCases, totalMcqs, solvedMcqs, correctMcqs };
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const mm = String(Math.floor(s / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return `${mm}:${ss}`;
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastBox");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+// ============================================================================
+// 3. NAVIGATION & SCROLL-PRESERVING RENDER ENGINE
+// ============================================================================
+function switchSubject(subj) {
+  state.subject = subj;
+  if (subj === "hub") {
+    state.tab = "hub";
+  } else {
+    state.quickieScope = subj;
+    if (state.tab === "hub") state.tab = "chapters";
+    const list = getAllCases(subj);
+    if (list.length && !list.some(c => c.id === state.activeCaseId)) {
+      state.activeCaseId = list[0].id;
+    }
+  }
+  state.filterChapter = "all";
+  state.filterStatus = "all";
+  state.searchQuery = "";
+  saveState();
+  render();
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  if (tab === "quickie" && state.quickie && !state.quickie.finished) {
+    startQuickieTimer();
+  }
+  saveState();
+  render();
+}
+
+function openCase(caseId) {
+  const c = getAllCases().find(x => x.id === caseId);
+  if (!c) return;
+  state.subject = c.subject;
+  state.activeCaseId = caseId;
+  state.tab = "solver";
+  saveState();
+  render(true);
+}
+
+function toggleLayoutMode() {
+  state.layoutMode = state.layoutMode === "split" ? "stacked" : "split";
+  saveState();
+  render();
+}
+
+function toggleHint(caseId) {
+  state.hintsOpen[caseId] = !state.hintsOpen[caseId];
+  saveState();
+  render();
+}
+
+function toggleBookmark(caseId) {
+  state.bookmarks[caseId] = !state.bookmarks[caseId];
+  saveState();
+  render();
+  showToast(state.bookmarks[caseId] ? "Bookmarked Case Scenario" : "Bookmark removed");
+}
+
+function selectOption(caseId, qIdx, oIdx) {
+  const c = getAllCases().find(x => x.id === caseId);
+  if (!c || !c.mcqs[qIdx]) return;
+  const isCorrect = oIdx === c.mcqs[qIdx].ans;
+  state.answers[`${caseId}_${qIdx}`] = { selected: oIdx, correct: isCorrect };
+  saveState();
+  render();
+}
+
+function resetCaseAnswers(caseId) {
+  const c = getAllCases().find(x => x.id === caseId);
+  if (!c) return;
+  c.mcqs.forEach((_, idx) => delete state.answers[`${caseId}_${idx}`]);
+  saveState();
+  render();
+  showToast(`Reset CS ${c.num}`);
+}
+
+function saveTakeaway(caseId, qIdx) {
+  const c = getAllCases().find(x => x.id === caseId);
+  if (!c || !c.mcqs[qIdx]) return;
+  const m = c.mcqs[qIdx];
+  const exists = state.takeaways.some(t => t.caseId === caseId && t.qIdx === qIdx);
+  if (exists) {
+    showToast("Already saved in Takeaways");
+    return;
+  }
+  state.takeaways.unshift({
+    id: `${caseId}_${qIdx}_${Date.now()}`,
+    caseId,
+    qIdx,
+    subject: c.subject,
+    caseNum: c.num,
+    sa: c.sa,
+    title: c.title,
+    question: m.q,
+    note: m.reason,
+    date: new Date().toLocaleDateString()
+  });
+  saveState();
+  render();
+  showToast("Saved to Takeaways & Flashcards");
+}
+
+function deleteTakeaway(id) {
+  state.takeaways = state.takeaways.filter(t => t.id !== id);
+  saveState();
+  render();
+  showToast("Takeaway removed");
+}
+
+function render(resetScroll = false) {
+  // Capture exact scroll offsets of both split panes & window before DOM update
+  const prevMcqPane = document.querySelector(".mcq-pane");
+  const prevFactPane = document.querySelector(".fact-sheet");
+  const savedMcqScroll = resetScroll ? 0 : (prevMcqPane ? prevMcqPane.scrollTop : 0);
+  const savedFactScroll = resetScroll ? 0 : (prevFactPane ? prevFactPane.scrollTop : 0);
+  const savedWinScroll = resetScroll ? 0 : window.scrollY;
+
+  // Render Subject Pills
+  const pills = [
+    { id: "audit", label: "Paper 5: Auditing & Ethics (70 CS)" },
+    { id: "tax", label: "Paper 4: Taxation (DT & GST)" },
+    { id: "sm", label: "Paper 6B: Strategic Mgmt" },
+    { id: "hub", label: "Unified Hub" }
+  ];
+  document.getElementById("subjectPills").innerHTML = pills.map(p => `
+    <button class="pill ${state.subject === p.id ? "active" : ""}" onclick="switchSubject('${p.id}')">${p.label}</button>
+  `).join("");
+
+  const navTabs = document.getElementById("navTabs");
+  const container = document.getElementById("viewContainer");
+
+  if (state.subject === "hub" && state.tab !== "quickie") {
+    navTabs.innerHTML = "";
+    container.innerHTML = renderUnifiedHub();
+    window.scrollTo(0, savedWinScroll);
+    return;
+  }
+
+  const subjLabel = state.subject === "audit" ? "All 70 Scenarios" : "Case Scenarios";
+  const tabs = [
+    { id: "chapters", label: "Chapter-Wise Hub" },
+    { id: "list", label: subjLabel },
+    { id: "solver", label: "Case Solver" },
+    { id: "quickie", label: "⚡ 5-Min Quickie" },
+    { id: "exam", label: "Timed Exam (30M)" },
+    { id: "takeaways", label: `Takeaways & Mistakes (${state.takeaways.length})` }
+  ];
+
+  navTabs.innerHTML = tabs.map(t => `
+    <button class="nav-tab ${state.tab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">${t.label}</button>
+  `).join("");
+
+  if (state.tab === "chapters") container.innerHTML = renderChapterHub();
+  else if (state.tab === "list") container.innerHTML = renderCaseList();
+  else if (state.tab === "solver") container.innerHTML = renderCaseSolver();
+  else if (state.tab === "quickie") container.innerHTML = renderQuickieMode();
+  else if (state.tab === "exam") container.innerHTML = renderExamSimulator();
+  else if (state.tab === "takeaways") container.innerHTML = renderTakeaways();
+
+  // Strictly restore scroll positions so choosing an option never jumps to top
+  const nextMcqPane = document.querySelector(".mcq-pane");
+  const nextFactPane = document.querySelector(".fact-sheet");
+  if (nextMcqPane) nextMcqPane.scrollTop = savedMcqScroll;
+  if (nextFactPane) nextFactPane.scrollTop = savedFactScroll;
+  window.scrollTo(0, savedWinScroll);
+}
+
+// ============================================================================
+// 4. VIEW: CHAPTER-WISE HUB
+// ============================================================================
+function renderChapterHub() {
+  const stats = getSubjectStats(state.subject);
+  const chapters = getChaptersForSubject(state.subject);
+  const allCases = getAllCases(state.subject);
+  const pct = stats.totalMcqs ? Math.round((stats.correctMcqs / stats.totalMcqs) * 100) : 0;
+
+  return `
+    <div class="grid-4" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="stat-label">Scenarios Mastered</div>
+        <div class="stat-value">${stats.solvedCases} / ${stats.totalCases}</div>
+        <div class="stat-sub">100% accuracy per scenario</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">MCQs Solved</div>
+        <div class="stat-value">${stats.correctMcqs} / ${stats.totalMcqs}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Saved Takeaways</div>
+        <div class="stat-value">${state.takeaways.length}</div>
+        <div class="stat-sub">High-yield rules &amp; traps</div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="stat-label">Quick Action</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;">Got 5 spare minutes? Run a rapid sprint or fix mistakes.</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="switchTab('quickie')">⚡ 5-Min Quickie</button>
+          <button class="btn btn-sm" onclick="switchTab('solver')">Solver</button>
+          <button class="btn btn-sm" onclick="switchTab('exam')">30M Mock</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow-x:auto;">
+      <table class="ch-table">
+        <thead>
+          <tr>
+            <th style="width:32%;">Chapter</th>
+            <th style="width:34%;">SA / Theory</th>
+            <th style="width:34%;">Case Scenarios (Click to Solve)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${chapters.map(ch => ch.rows.map((row, rIdx) => `
+            <tr>
+              <td>${rIdx === 0 ? `<strong>Ch. ${ch.no}:</strong> ${ch.title}` : ""}</td>
+              <td style="color:var(--text-muted);">${row.sa}</td>
+              <td>
+                <div class="ch-chips">
+                  ${row.cases.map(num => {
+                    const c = allCases.find(x => x.num === num);
+                    if (!c) return "";
+                    const p = getCaseProgress(c);
+                    return `<button class="cs-chip ${p.status}" onclick="openCase('${c.id}')" title="${escapeHtml(c.title)}">CS ${num}</button>`;
+                  }).join("")}
+                </div>
+              </td>
+            </tr>
+          `).join("")).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 5. VIEW: ALL CASE SCENARIOS DIRECTORY
+// ============================================================================
+function renderCaseList() {
+  const chapters = getChaptersForSubject(state.subject);
+  let list = getAllCases(state.subject);
+
+  if (state.filterChapter !== "all") {
+    list = list.filter(c => String(c.chapter) === String(state.filterChapter));
+  }
+  if (state.filterStatus !== "all") {
+    list = list.filter(c => getCaseProgress(c).status === state.filterStatus);
+  }
+  if (state.searchQuery.trim()) {
+    const q = state.searchQuery.toLowerCase();
+    list = list.filter(c =>
+      `cs ${c.num}`.includes(q) ||
+      c.title.toLowerCase().includes(q) ||
+      c.sa.toLowerCase().includes(q)
+    );
+  }
+
+  return `
+    <div class="solver-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input class="input" style="width:220px;" placeholder="Search CS #, SA, keyword..." value="${escapeHtml(state.searchQuery)}" oninput="state.searchQuery=this.value;render();" />
+        <select class="select" onchange="state.filterChapter=this.value;render();">
+          <option value="all">All Chapters</option>
+          ${chapters.map(ch => `<option value="${ch.no}" ${String(state.filterChapter) === String(ch.no) ? "selected" : ""}>Ch. ${ch.no}: ${ch.title}</option>`).join("")}
+        </select>
+        <select class="select" onchange="state.filterStatus=this.value;render();">
+          <option value="all" ${state.filterStatus === "all" ? "selected" : ""}>All Status</option>
+          <option value="unsolved" ${state.filterStatus === "unsolved" ? "selected" : ""}>Unsolved</option>
+          <option value="solved" ${state.filterStatus === "solved" ? "selected" : ""}>Solved</option>
+          <option value="mistakes" ${state.filterStatus === "mistakes" ? "selected" : ""}>Has Mistakes</option>
+        </select>
+      </div>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">Showing ${list.length} scenarios</span>
+    </div>
+
+    <div class="grid-3">
+      ${list.map(c => {
+        const p = getCaseProgress(c);
+        const badgeCls = p.status === "solved" ? "tag-green" : p.status === "mistakes" ? "tag-red" : "";
+        return `
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+                <span class="tag">CS ${c.num} • Ch. ${c.chapter}</span>
+                <span class="tag ${badgeCls}">${p.correct}/${p.total} Solved</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:4px;">${c.sa}</div>
+              <h3 style="font-size:14.5px;font-weight:600;">${c.title}</h3>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <button class="btn btn-primary btn-sm" onclick="openCase('${c.id}')">Solve Split-Screen →</button>
+              <button class="btn btn-sm btn-ghost" onclick="toggleBookmark('${c.id}')">${state.bookmarks[c.id] ? "★ Saved" : "☆ Bookmark"}</button>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+// ============================================================================
+// 6. VIEW: SIDE-BY-SIDE SPLIT-SCREEN CASE SOLVER
+// ============================================================================
+function renderCaseSolver() {
+  const cases = getAllCases(state.subject);
+  let idx = cases.findIndex(c => c.id === state.activeCaseId);
+  if (idx < 0) {
+    idx = 0;
+    state.activeCaseId = cases[0].id;
+  }
+  const c = cases[idx];
+  const p = getCaseProgress(c);
+  const hintOpen = !!state.hintsOpen[c.id];
+
+  return `
+    <div class="solver-toolbar">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <button class="btn btn-sm" ${idx === 0 ? "disabled style='opacity:0.4'" : `onclick="openCase('${cases[idx - 1].id}')"`}>← Prev (P)</button>
+        <select class="select" style="max-width:340px;" onchange="openCase(this.value)">
+          ${cases.map(item => `<option value="${item.id}" ${item.id === c.id ? "selected" : ""}>CS ${item.num} (Ch. ${item.chapter}) — ${item.title}</option>`).join("")}
+        </select>
+        <button class="btn btn-sm" ${idx >= cases.length - 1 ? "disabled style='opacity:0.4'" : `onclick="openCase('${cases[idx + 1].id}')"`}>Next (N) →</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <span class="tag ${p.status === "solved" ? "tag-green" : ""}">${p.correct}/${p.total} Correct</span>
+        <button class="btn btn-sm" onclick="toggleLayoutMode()">${state.layoutMode === "split" ? "◫ Split View" : "☰ Stacked View"}</button>
+        <button class="btn btn-sm" onclick="toggleBookmark('${c.id}')">${state.bookmarks[c.id] ? "★ Bookmarked" : "☆ Bookmark"}</button>
+        <button class="btn btn-sm btn-ghost" onclick="resetCaseAnswers('${c.id}')">Reset</button>
+      </div>
+    </div>
+
+    <div class="solver-layout ${state.layoutMode === "stacked" ? "stacked" : ""}">
+      <!-- LEFT PANE: CASE SCENARIO FACT SHEET -->
+      <section class="fact-sheet">
+        <div class="pane-header">
+          <span>Left Pane • Case Scenario ${c.num}</span>
+          <span>Chapter ${c.chapter}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <span class="tag">CS ${c.num}</span>
+          <span class="tag">${c.sa}</span>
+        </div>
+        <h2 style="font-size:17px;font-weight:600;margin-bottom:14px;line-height:1.4;">${c.title}</h2>
+        <div class="fact-body">${c.facts}</div>
+      </section>
+
+      <!-- RIGHT PANE: MCQs & EXPLANATIONS -->
+      <section class="mcq-pane">
+        <div class="pane-header">
+          <span>Right Pane • Multiple Choice Questions</span>
+          <span>Keys 1–4 / A–D</span>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12.5px;font-weight:600;">Pre-Check Trap &amp; SA Identifier</span>
+            <button class="btn btn-sm" onclick="toggleHint('${c.id}')">${hintOpen ? "Hide Hint ▲" : "Reveal Hint ▼"}</button>
+          </div>
+          ${hintOpen ? `<div style="margin-top:8px;font-size:12.5px;color:var(--text-muted);">${c.trapHint}</div>` : ""}
+        </div>
+
+        ${c.mcqs.map((m, qIdx) => {
+          const rec = state.answers[`${c.id}_${qIdx}`];
+          return `
+            <div class="mcq-card">
+              <div class="mcq-q">${m.q}</div>
+              ${m.options.map((opt, oIdx) => {
+                const letter = ["(a)", "(b)", "(c)", "(d)"][oIdx] || "";
+                let cls = "";
+                if (rec) {
+                  if (oIdx === m.ans) cls = "correct";
+                  else if (oIdx === rec.selected) cls = "wrong";
+                }
+                return `
+                  <button class="option-btn ${cls}" onclick="selectOption('${c.id}', ${qIdx}, ${oIdx})">
+                    <span class="option-key">${letter}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join("")}
+
+              ${rec ? `
+                <div class="reason-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                    <span class="tag ${rec.correct ? "tag-green" : "tag-red"}">${rec.correct ? "Correct" : "Incorrect"}</span>
+                    <button class="btn btn-sm" onclick="saveTakeaway('${c.id}', ${qIdx})">+ Save to Takeaways</button>
+                  </div>
+                  <div><strong>Reason:</strong> ${m.reason}</div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("")}
+      </section>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 7. VIEW: ⚡ 5-MIN QUICKIE SPRINT ENGINE
+// ============================================================================
+function getQuickiePool(scope) {
+  if (scope === "all") return getAllCases();
+  const activeSubj = state.subject === "hub" ? "audit" : state.subject;
+  return getAllCases(activeSubj);
+}
+
+function getQuickieStats(scope) {
+  const pool = getQuickiePool(scope);
+  let unsolvedCases = 0, mistakeCount = 0;
+  pool.forEach(c => {
+    const p = getCaseProgress(c);
+    if (p.status !== "solved") unsolvedCases++;
+    c.mcqs.forEach((_, idx) => {
+      const rec = state.answers[`${c.id}_${idx}`];
+      if (rec && !rec.correct) mistakeCount++;
+    });
+  });
+  const savedTk = scope === "all"
+    ? state.takeaways.length
+    : state.takeaways.filter(t => t.subject === (state.subject === "hub" ? "audit" : state.subject)).length;
+  return { unsolvedCases, mistakeCount, savedTk };
+}
+
+function startQuickieTimer() {
+  stopQuickieTimer();
+  window.__quickieInterval = setInterval(() => {
+    if (!state.quickie || state.quickie.finished) {
+      stopQuickieTimer();
+      return;
+    }
+    state.quickie.secondsLeft = (state.quickie.secondsLeft ?? 300) - 1;
+    const badge = document.getElementById("quickieTimerBadge");
+    if (badge) badge.textContent = formatTime(state.quickie.secondsLeft);
+    if (state.quickie.secondsLeft <= 0) {
+      finishQuickie(true);
+      showToast("05:00 up! Quickie sprint finished.");
+    } else if (state.quickie.secondsLeft % 10 === 0) {
+      saveState();
+    }
+  }, 1000);
+}
+
+function stopQuickieTimer() {
+  if (window.__quickieInterval) {
+    clearInterval(window.__quickieInterval);
+    window.__quickieInterval = null;
+  }
+}
+
+function buildFlashcardDeck(scope, pool) {
+  const activeSubj = state.subject === "hub" ? "audit" : state.subject;
+  const userCards = state.takeaways
+    .filter(t => scope === "all" || t.subject === activeSubj)
+    .map(t => ({
+      type: "card",
+      tag: `${t.subject.toUpperCase()} • CS ${t.caseNum} • ${t.sa}`,
+      front: t.question,
+      back: t.note
+    }));
+  if (userCards.length >= 5) return userCards;
+
+  const builtInCards = pool.map(c => ({
+    type: "card",
+    tag: `${c.subject.toUpperCase()} • CS ${c.num} • ${c.sa}`,
+    front: `${c.title}\n\nWhat is the governing SA / Section & core ICAI exam trap?`,
+    back: c.trapHint || `Chapter ${c.chapter} — ${c.sa}`
+  }));
+  return [...userCards, ...builtInCards];
+}
+
+function startQuickie(mode, scope) {
+  const pool = getQuickiePool(scope);
+  if (mode === "case") {
+    const due = pool.filter(c => getCaseProgress(c).status !== "solved");
+    const candidates = due.length ? due : pool;
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    if (!chosen) return;
+    state.quickie = {
+      mode: "case", scope, secondsLeft: 300, activeCase: chosen,
+      answers: {}, idx: 0, clearedCount: 0, finished: false
+    };
+  } else if (mode === "mistakes") {
+    const mistakes = [];
+    pool.forEach(c => {
+      c.mcqs.forEach((m, qIdx) => {
+        const rec = state.answers[`${c.id}_${qIdx}`];
+        if (rec && !rec.correct) mistakes.push({ type: "mcq", c, mcq: m, qIdx, wasMistake: true });
+      });
+    });
+    if (!mistakes.length) {
+      showToast("Zero logged mistakes! Try Mixed Sprint or Random Case.");
+      return;
+    }
+    const items = [...mistakes].sort(() => Math.random() - 0.5).slice(0, 5);
+    state.quickie = {
+      mode: "mistakes", scope, secondsLeft: 300, items, idx: 0,
+      answers: {}, contextOpen: {}, clearedCount: 0, finished: false
+    };
+  } else if (mode === "flashcards") {
+    const items = buildFlashcardDeck(scope, pool).sort(() => Math.random() - 0.5).slice(0, 8);
+    state.quickie = {
+      mode: "flashcards", scope, secondsLeft: 300, items, idx: 0,
+      answers: {}, flipped: false, clearedCount: 0, finished: false
+    };
+  } else if (mode === "mixed") {
+    const allMcqs = [];
+    pool.forEach(c => {
+      c.mcqs.forEach((m, qIdx) => {
+        const rec = state.answers[`${c.id}_${qIdx}`];
+        allMcqs.push({
+          type: "mcq", c, mcq: m, qIdx,
+          wasMistake: !!(rec && !rec.correct),
+          priority: !rec ? 1 : !rec.correct ? 0 : 2
+        });
+      });
+    });
+    allMcqs.sort((a, b) => a.priority - b.priority || (Math.random() - 0.5));
+    const pickedMcqs = allMcqs.slice(0, 3);
+    const cards = buildFlashcardDeck(scope, pool).sort(() => Math.random() - 0.5).slice(0, 2);
+    state.quickie = {
+      mode: "mixed", scope, secondsLeft: 300, items: [...pickedMcqs, ...cards],
+      idx: 0, answers: {}, contextOpen: {}, flipped: false, clearedCount: 0, finished: false
+    };
+  }
+  saveState();
+  startQuickieTimer();
+  render(true);
+}
+
+function answerQuickieCaseMcq(qIdx, oIdx) {
+  const qk = state.quickie;
+  if (!qk || !qk.activeCase) return;
+  const c = qk.activeCase;
+  const isCorrect = oIdx === c.mcqs[qIdx].ans;
+  const prev = state.answers[`${c.id}_${qIdx}`];
+  if (prev && !prev.correct && isCorrect) qk.clearedCount++;
+  qk.answers[qIdx] = { selected: oIdx, correct: isCorrect };
+  state.answers[`${c.id}_${qIdx}`] = { selected: oIdx, correct: isCorrect };
+  saveState();
+  render();
+}
+
+function answerQuickieSprintMcq(itemIdx, oIdx) {
+  const qk = state.quickie;
+  if (!qk || !qk.items[itemIdx]) return;
+  const item = qk.items[itemIdx];
+  const isCorrect = oIdx === item.mcq.ans;
+  const key = `${item.c.id}_${item.qIdx}`;
+  const prev = state.answers[key];
+  if (prev && !prev.correct && isCorrect) qk.clearedCount++;
+  qk.answers[itemIdx] = { selected: oIdx, correct: isCorrect };
+  state.answers[key] = { selected: oIdx, correct: isCorrect };
+  saveState();
+  render();
+}
+
+function rateQuickieCard(itemIdx, gotIt) {
+  const qk = state.quickie;
+  if (!qk) return;
+  qk.answers[itemIdx] = { correct: gotIt };
+  if (gotIt) qk.clearedCount++;
+  if (itemIdx < qk.items.length - 1) {
+    qk.idx = itemIdx + 1;
+    qk.flipped = false;
+    saveState();
+    render();
+  } else {
+    finishQuickie(false);
+  }
+}
+
+function nextQuickieItem() {
+  const qk = state.quickie;
+  if (!qk || !qk.items) return;
+  if (qk.idx < qk.items.length - 1) {
+    qk.idx++;
+    qk.flipped = false;
+    saveState();
+    render();
+  } else {
+    finishQuickie(false);
+  }
+}
+
+function finishQuickie(timedOut) {
+  if (!state.quickie) return;
+  stopQuickieTimer();
+  state.quickie.finished = true;
+  state.quickie.timedOut = !!timedOut;
+  saveState();
+  render();
+}
+
+function renderQuickieMode() {
+  const defaultScope = state.subject === "hub" ? "all" : state.subject;
+  const activeScope = state.quickieScope || defaultScope;
+  const stats = getQuickieStats(activeScope);
+
+  if (!state.quickie) {
+    return `
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <span class="tag" style="margin-bottom:6px;">SPARE 5-MINUTE MICRO-REVISION</span>
+            <h2 style="font-size:18px;margin-bottom:4px;">⚡ 5-Min Quickie Sprint</h2>
+            <p style="font-size:13px;color:var(--text-muted);">One-tap 05:00 countdown drills built for breaks, commutes, or rapid active recall.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:var(--text-muted);">Scope:</span>
+            <select class="select" onchange="state.quickieScope=this.value;render();">
+              ${state.subject !== "hub" ? `<option value="${state.subject}" ${activeScope === state.subject ? "selected" : ""}>Current Subject (${state.subject.toUpperCase()})</option>` : ""}
+              <option value="all" ${activeScope === "all" ? "selected" : ""}>All 3 Subjects (Audit + Tax + SM)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="quickie-grid">
+        <div class="quickie-mode-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="tag">SPLIT-SCREEN SPRINT</span>
+              <span class="tag">${stats.unsolvedCases} Due</span>
+            </div>
+            <h3 style="font-size:16px;margin-bottom:6px;">⚡ 1 Random Unsolved / Due Case</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Launches a single due Case Scenario in side-by-side split view with a live 05:00 timer.</p>
+          </div>
+          <button class="btn btn-primary" onclick="startQuickie('case', '${activeScope}')">Start 1-Case Sprint →</button>
+        </div>
+
+        <div class="quickie-mode-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="tag tag-red">ERROR RECOVERY</span>
+              <span class="tag ${stats.mistakeCount ? "tag-red" : "tag-green"}">${stats.mistakeCount} Logged</span>
+            </div>
+            <h3 style="font-size:16px;margin-bottom:6px;">🎯 Mistake Fixer (5 Qs)</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Re-attempt up to 5 previously wrong MCQs with a collapsible Case Context drawer to clear mistakes.</p>
+          </div>
+          <button class="btn ${stats.mistakeCount ? "btn-primary" : ""}" onclick="startQuickie('mistakes', '${activeScope}')">${stats.mistakeCount ? "Fix Mistakes Now →" : "No Mistakes Logged"}</button>
+        </div>
+
+        <div class="quickie-mode-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="tag">ACTIVE RECALL</span>
+              <span class="tag">${stats.savedTk} Saved + Traps</span>
+            </div>
+            <h3 style="font-size:16px;margin-bottom:6px;">🃏 Takeaway Flashcards</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Tap-to-flip deck of your saved Takeaways and ICAI SA/Section exam traps. Press Space to flip.</p>
+          </div>
+          <button class="btn btn-primary" onclick="startQuickie('flashcards', '${activeScope}')">Flip Flashcards →</button>
+        </div>
+
+        <div class="quickie-mode-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="tag">BALANCED 5-MIN MIX</span>
+              <span class="tag">3 MCQs + 2 Cards</span>
+            </div>
+            <h3 style="font-size:16px;margin-bottom:6px;">🎲 5-Min Mixed Sprint</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Combines 3 priority MCQs (due/wrong first) and 2 rapid trap flashcards inside 5 minutes.</p>
+          </div>
+          <button class="btn btn-primary" onclick="startQuickie('mixed', '${activeScope}')">Start Mixed Sprint →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const qk = state.quickie;
+  if (qk.finished) {
+    stopQuickieTimer();
+    const totalItems = qk.mode === "case" ? qk.activeCase.mcqs.length : qk.items.length;
+    const correctCount = Object.values(qk.answers).filter(a => a.correct).length;
+    const pct = totalItems ? Math.round((correctCount / totalItems) * 100) : 0;
+    const elapsedSec = Math.max(1, 300 - (qk.secondsLeft ?? 0));
+
+    return `
+      <div class="card" style="max-width:620px;margin:10px auto;padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="tag tag-green">⚡ 5-MIN QUICKIE COMPLETE</span>
+          <span class="tag">Time: ${formatTime(elapsedSec)}</span>
+        </div>
+        <h2 style="font-size:20px;margin-bottom:16px;">Sprint Summary</h2>
+
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="card" style="background:#030303;">
+            <div class="stat-label">Accuracy</div>
+            <div class="stat-value">${pct}%</div>
+            <div class="stat-sub">${correctCount} / ${totalItems} correct</div>
+          </div>
+          <div class="card" style="background:#030303;">
+            <div class="stat-label">Time Used</div>
+            <div class="stat-value">${formatTime(elapsedSec)}</div>
+            <div class="stat-sub">of 05:00 limit</div>
+          </div>
+          <div class="card" style="background:#030303;">
+            <div class="stat-label">Cleared / Mastered</div>
+            <div class="stat-value">${qk.clearedCount || 0}</div>
+            <div class="stat-sub">mistakes / cards cleared</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startQuickie('${qk.mode}', '${qk.scope}')">⚡ Run Another 5-Min Quickie</button>
+          <button class="btn" onclick="state.quickie=null;saveState();render();">Choose Different Mode</button>
+          <button class="btn btn-ghost" onclick="state.quickie=null;switchTab('chapters');">Back to Hub</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const totalCount = qk.mode === "case" ? qk.activeCase.mcqs.length : qk.items.length;
+  const doneCount = Object.keys(qk.answers).length;
+  const correctSoFar = Object.values(qk.answers).filter(a => a.correct).length;
+  const progPct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+
+  const headerHtml = `
+    <div class="solver-toolbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="tag">⚡ 5-MIN QUICKIE</span>
+        <span class="tag" id="quickieTimerBadge" style="font-weight:700;color:#ffffff;">${formatTime(qk.secondsLeft ?? 300)}</span>
+        <span style="font-size:12.5px;color:var(--text-muted);">Score: <strong style="color:#ffffff;">${correctSoFar}/${doneCount}</strong> • Progress: ${doneCount}/${totalCount}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        ${qk.mode === "case" ? `<button class="btn btn-sm" onclick="toggleLayoutMode()">${state.layoutMode === "split" ? "◫ Split" : "☰ Stacked"}</button>` : ""}
+        <button class="btn btn-sm" onclick="finishQuickie(false)">Finish &amp; Summary</button>
+        <button class="btn btn-sm btn-ghost" onclick="stopQuickieTimer();state.quickie=null;saveState();render();">Exit</button>
+      </div>
+      <div class="progress-track" style="width:100%;margin-top:6px;"><div class="progress-fill" style="width:${progPct}%"></div></div>
+    </div>
+  `;
+
+  if (qk.mode === "case") {
+    const c = qk.activeCase;
+    return `
+      ${headerHtml}
+      <div class="solver-layout ${state.layoutMode === "stacked" ? "stacked" : ""}">
+        <section class="fact-sheet">
+          <div class="pane-header">
+            <span>Left Pane • Case Scenario ${c.num}</span>
+            <span>Ch. ${c.chapter} • ${c.subject.toUpperCase()}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <span class="tag">CS ${c.num}</span>
+            <span class="tag">${c.sa}</span>
+          </div>
+          <h2 style="font-size:17px;font-weight:600;margin-bottom:14px;">${c.title}</h2>
+          <div class="fact-body">${c.facts}</div>
+        </section>
+
+        <section class="mcq-pane">
+          <div class="pane-header">
+            <span>Right Pane • Sprint MCQs (Keys 1–4)</span>
+            <span>${doneCount}/${totalCount} Answered</span>
+          </div>
+          ${c.mcqs.map((m, qIdx) => {
+            const userAns = qk.answers[qIdx];
+            return `
+              <div class="mcq-card">
+                <div class="mcq-q">${m.q}</div>
+                ${m.options.map((opt, oIdx) => {
+                  const letter = ["(a)", "(b)", "(c)", "(d)"][oIdx] || "";
+                  let cls = "";
+                  if (userAns) {
+                    if (oIdx === m.ans) cls = "correct";
+                    else if (oIdx === userAns.selected) cls = "wrong";
+                  }
+                  return `
+                    <button class="option-btn ${cls}" onclick="answerQuickieCaseMcq(${qIdx}, ${oIdx})">
+                      <span class="option-key">${letter}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `;
+                }).join("")}
+                ${userAns ? `
+                  <div class="reason-box">
+                    <span class="tag ${userAns.correct ? "tag-green" : "tag-red"}" style="margin-bottom:6px;">${userAns.correct ? "Correct" : "Incorrect"}</span>
+                    <div><strong>Reason:</strong> ${m.reason}</div>
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+          ${doneCount === totalCount ? `
+            <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="finishQuickie(false)">Complete Sprint &amp; View Summary →</button>
+          ` : ""}
+        </section>
+      </div>
+    `;
+  }
+
+  const item = qk.items[qk.idx];
+  if (!item) return headerHtml;
+
+  if (item.type === "card") {
+    return `
+      ${headerHtml}
+      <div style="max-width:680px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="tag">Card ${qk.idx + 1} of ${totalCount}</span>
+          <span style="font-size:12px;color:var(--text-muted);">Tap card or press Space to flip</span>
+        </div>
+        <div class="flashcard-box" onclick="state.quickie.flipped=!state.quickie.flipped;saveState();render();">
+          <div>
+            <span class="tag" style="margin-bottom:12px;">${item.tag}</span>
+            <div style="font-size:16px;font-weight:600;white-space:pre-line;line-height:1.45;">${item.front}</div>
+          </div>
+          ${qk.flipped ? `
+            <div style="border-top:1px solid var(--border-strong);padding-top:14px;margin-top:16px;">
+              <div style="font-size:11px;font-family:var(--font-mono);color:var(--green);margin-bottom:6px;">KEY TAKEAWAY / RULE</div>
+              <div style="font-size:14.5px;color:#e5e5e5;line-height:1.5;">${item.back}</div>
+            </div>
+          ` : `<div style="font-size:12.5px;color:var(--text-dim);margin-top:20px;">[ Tap anywhere on card to reveal answer ]</div>`}
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;justify-content:space-between;flex-wrap:wrap;">
+          ${!qk.flipped ? `
+            <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="state.quickie.flipped=true;saveState();render();">Reveal Answer (Space)</button>
+          ` : `
+            <button class="btn" style="flex:1;justify-content:center;border-color:var(--red-border);color:var(--red);" onclick="rateQuickieCard(${qk.idx}, false)">↻ Review Again</button>
+            <button class="btn" style="flex:1;justify-content:center;border-color:var(--green-border);color:var(--green);" onclick="rateQuickieCard(${qk.idx}, true)">✓ Got It (Next)</button>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  const userAns = qk.answers[qk.idx];
+  const ctxOpen = !!(qk.contextOpen && qk.contextOpen[qk.idx]);
+
+  return `
+    ${headerHtml}
+    <div style="max-width:740px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="tag">Item ${qk.idx + 1} of ${totalCount}</span>
+          <span class="tag">${item.c.subject.toUpperCase()} • CS ${item.c.num}</span>
+          <span class="tag">${item.c.sa}</span>
+        </div>
+        <button class="btn btn-sm" onclick="state.quickie.contextOpen[${qk.idx}]=!state.quickie.contextOpen[${qk.idx}];render();">
+          ${ctxOpen ? "Hide Case Context ▲" : "View Case Context ▼"}
+        </button>
+      </div>
+
+      ${ctxOpen ? `
+        <div class="context-drawer">
+          <div style="font-weight:600;color:#ffffff;margin-bottom:6px;">${item.c.title}</div>
+          ${item.c.facts}
+        </div>
+      ` : ""}
+
+      <div class="mcq-card">
+        <div class="mcq-q">${item.mcq.q}</div>
+        ${item.mcq.options.map((opt, oIdx) => {
+          const letter = ["(a)", "(b)", "(c)", "(d)"][oIdx] || "";
+          let cls = "";
+          if (userAns) {
+            if (oIdx === item.mcq.ans) cls = "correct";
+            else if (oIdx === userAns.selected) cls = "wrong";
+          }
+          return `
+            <button class="option-btn ${cls}" onclick="answerQuickieSprintMcq(${qk.idx}, ${oIdx})">
+              <span class="option-key">${letter}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("")}
+        ${userAns ? `
+          <div class="reason-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="tag ${userAns.correct ? "tag-green" : "tag-red"}">${userAns.correct ? (item.wasMistake ? "Mistake Cleared!" : "Correct") : "Incorrect"}</span>
+              <button class="btn btn-sm" onclick="saveTakeaway('${item.c.id}', ${item.qIdx})">+ Save to Takeaways</button>
+            </div>
+            <div><strong>ICAI Reason:</strong> ${item.mcq.reason}</div>
+          </div>
+        ` : ""}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+        <button class="btn btn-sm" ${qk.idx === 0 ? "disabled style='opacity:0.4'" : "onclick='state.quickie.idx--;state.quickie.flipped=false;saveState();render();'"}>← Prev</button>
+        <span style="font-size:12px;color:var(--text-dim);">Keys 1–4 select • N next</span>
+        <button class="btn btn-primary btn-sm" onclick="nextQuickieItem()">${qk.idx < totalCount - 1 ? "Next Item (N) →" : "Finish Sprint →"}</button>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 8. VIEW: 30-MARK TIMED MOCK EXAM SIMULATOR (SPLIT-SCREEN)
+// ============================================================================
+function startTimedExam() {
+  const pool = getAllCases(state.subject);
+  const picked = [];
+  let totalQ = 0;
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  for (const c of shuffled) {
+    if (totalQ >= 15) break;
+    picked.push(c);
+    totalQ += c.mcqs.length;
+  }
+  state.exam = {
+    subject: state.subject,
+    cases: picked,
+    activeIdx: 0,
+    answers: {},
+    secondsLeft: 45 * 60,
+    submitted: false
+  };
+  saveState();
+  startExamTimer();
+  render(true);
+}
+
+function startExamTimer() {
+  if (window.__examInterval) clearInterval(window.__examInterval);
+  window.__examInterval = setInterval(() => {
+    if (!state.exam || state.exam.submitted) {
+      clearInterval(window.__examInterval);
+      return;
+    }
+    state.exam.secondsLeft--;
+    const el = document.getElementById("examTimerBadge");
+    if (el) el.textContent = formatTime(state.exam.secondsLeft);
+    if (state.exam.secondsLeft <= 0) submitTimedExam();
+  }, 1000);
+}
+
+function selectExamOption(caseId, qIdx, oIdx) {
+  if (!state.exam || state.exam.submitted) return;
+  state.exam.answers[`${caseId}_${qIdx}`] = oIdx;
+  saveState();
+  render();
+}
+
+function submitTimedExam() {
+  if (!state.exam) return;
+  clearInterval(window.__examInterval);
+  state.exam.submitted = true;
+  state.exam.cases.forEach(c => {
+    c.mcqs.forEach((m, idx) => {
+      const sel = state.exam.answers[`${c.id}_${idx}`];
+      if (sel !== undefined) {
+        state.answers[`${c.id}_${idx}`] = { selected: sel, correct: sel === m.ans };
+      }
+    });
+  });
+  saveState();
+  render();
+  showToast("Mock Exam submitted & logged!");
+}
+
+function renderExamSimulator() {
+  if (!state.exam || state.exam.subject !== state.subject) {
+    return `
+      <div class="card" style="max-width:600px;margin:16px auto;padding:24px;">
+        <span class="tag" style="margin-bottom:8px;">ICAI 30-MARK MCQ PATTERN</span>
+        <h2 style="font-size:19px;margin-bottom:8px;">Timed Case Scenario Mock (${state.subject.toUpperCase()})</h2>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Simulates 15 integrated case-based MCQs (2 marks each = 30 marks) in side-by-side split view with a 45-minute timer and instant post-exam review.</p>
+        <button class="btn btn-primary" onclick="startTimedExam()">Start 30-Mark Timed Exam →</button>
+      </div>
+    `;
+  }
+
+  const ex = state.exam;
+  const c = ex.cases[ex.activeIdx] || ex.cases[0];
+  let totalQ = 0, correctQ = 0;
+  ex.cases.forEach(item => {
+    item.mcqs.forEach((m, idx) => {
+      totalQ++;
+      if (ex.answers[`${item.id}_${idx}`] === m.ans) correctQ++;
+    });
+  });
+
+  return `
+    <div class="solver-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        ${ex.cases.map((item, i) => `
+          <button class="cs-chip ${i === ex.activeIdx ? "partial" : ""}" style="${i === ex.activeIdx ? "border-color:#fff;font-weight:700;" : ""}" onclick="state.exam.activeIdx=${i};render(true);">Case ${i + 1} (CS ${item.num})</button>
+        `).join("")}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        ${ex.submitted
+          ? `<span class="tag tag-green">Score: ${correctQ * 2} / ${totalQ * 2} Marks (${correctQ}/${totalQ})</span>`
+          : `<span class="tag" id="examTimerBadge" style="font-weight:700;color:#fff;">${formatTime(ex.secondsLeft)}</span>`}
+        <button class="btn btn-sm" onclick="toggleLayoutMode()">${state.layoutMode === "split" ? "◫ Split" : "☰ Stacked"}</button>
+        ${!ex.submitted
+          ? `<button class="btn btn-primary btn-sm" onclick="submitTimedExam()">Submit Exam</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="startTimedExam()">New Mock</button>`}
+      </div>
+    </div>
+
+    <div class="solver-layout ${state.layoutMode === "stacked" ? "stacked" : ""}">
+      <section class="fact-sheet">
+        <div class="pane-header">
+          <span>Left Pane • Mock Case ${ex.activeIdx + 1} (CS ${c.num})</span>
+          <span>Ch. ${c.chapter}</span>
+        </div>
+        <h2 style="font-size:17px;font-weight:600;margin-bottom:14px;">${c.title}</h2>
+        <div class="fact-body">${c.facts}</div>
+      </section>
+
+      <section class="mcq-pane">
+        <div class="pane-header">
+          <span>Right Pane • Exam Questions</span>
+          <span>${ex.submitted ? "Review Mode" : "2 Marks Each"}</span>
+        </div>
+        ${c.mcqs.map((m, qIdx) => {
+          const sel = ex.answers[`${c.id}_${qIdx}`];
+          return `
+            <div class="mcq-card">
+              <div class="mcq-q">${m.q}</div>
+              ${m.options.map((opt, oIdx) => {
+                const letter = ["(a)", "(b)", "(c)", "(d)"][oIdx] || "";
+                let cls = "";
+                if (!ex.submitted && sel === oIdx) cls = "selected";
+                if (ex.submitted) {
+                  if (oIdx === m.ans) cls = "correct";
+                  else if (oIdx === sel) cls = "wrong";
+                }
+                return `
+                  <button class="option-btn ${cls}" onclick="selectExamOption('${c.id}', ${qIdx}, ${oIdx})">
+                    <span class="option-key">${letter}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join("")}
+              ${ex.submitted ? `
+                <div class="reason-box">
+                  <span class="tag ${sel === m.ans ? "tag-green" : "tag-red"}" style="margin-bottom:6px;">${sel === m.ans ? "Correct (+2)" : "Incorrect (0)"}</span>
+                  <div><strong>Reason:</strong> ${m.reason}</div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("")}
+      </section>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 9. VIEW: TAKEAWAYS & AUTO MISTAKE LOG
+// ============================================================================
+function renderTakeaways() {
+  const allCases = getAllCases();
+  const mistakes = [];
+  allCases.forEach(c => {
+    c.mcqs.forEach((m, idx) => {
+      const rec = state.answers[`${c.id}_${idx}`];
+      if (rec && !rec.correct) mistakes.push({ c, m, idx, rec });
+    });
+  });
+
+  return `
+    <div class="grid-2">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="font-size:15px;">Saved Takeaways &amp; Notes (${state.takeaways.length})</h3>
+          ${state.takeaways.length ? `<button class="btn btn-sm" onclick="startQuickie('flashcards', 'all');switchTab('quickie');">🃏 Practice as Flashcards</button>` : ""}
+        </div>
+        ${state.takeaways.length === 0
+          ? `<div class="card" style="color:var(--text-muted);font-size:13px;">No takeaways saved yet. Click <strong>+ Save to Takeaways</strong> under any solved MCQ to build your last-day revision sheet.</div>`
+          : state.takeaways.map(t => `
+            <div class="card" style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="tag">${t.subject.toUpperCase()} • CS ${t.caseNum} • ${t.sa}</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" onclick="openCase('${t.caseId}')">Open CS</button>
+                  <button class="btn btn-sm btn-ghost" onclick="deleteTakeaway('${t.id}')">✕</button>
+                </div>
+              </div>
+              <div style="font-weight:600;font-size:13px;margin-bottom:6px;">${t.question}</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">${t.note}</div>
+            </div>
+          `).join("")}
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="font-size:15px;">Auto Mistake Log (${mistakes.length})</h3>
+          ${mistakes.length ? `<button class="btn btn-primary btn-sm" onclick="startQuickie('mistakes', 'all');switchTab('quickie');">🎯 Fix Mistakes (5-Min)</button>` : ""}
+        </div>
+        ${mistakes.length === 0
+          ? `<div class="card" style="color:var(--text-muted);font-size:13px;">Zero wrong attempts logged so far!</div>`
+          : mistakes.map(item => `
+            <div class="card" style="margin-bottom:10px;border-color:var(--red-border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="tag tag-red">${item.c.subject.toUpperCase()} • CS ${item.c.num} • ${item.c.sa}</span>
+                <button class="btn btn-sm" onclick="openCase('${item.c.id}')">Re-Attempt →</button>
+              </div>
+              <div style="font-weight:600;font-size:13px;margin-bottom:6px;">${item.m.q}</div>
+              <div style="font-size:12.5px;color:var(--text-muted);"><strong>Correct Answer:</strong> ${item.m.options[item.m.ans]}</div>
+            </div>
+          `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 10. VIEW: UNIFIED 3-SUBJECT COMMAND HUB
+// ============================================================================
+function renderUnifiedHub() {
+  const subjects = [
+    { key: "audit", title: "Paper 5: Auditing & Ethics", sub: "All 70 ICAI Case Scenarios • Chapters 1 to 11" },
+    { key: "tax", title: "Paper 4: Taxation (DT & GST)", sub: "Income-tax Act & CGST Act Integrated Cases" },
+    { key: "sm", title: "Paper 6B: Strategic Management", sub: "Porter, SWOT, Ansoff, BCG & Strategic Controls" }
+  ];
+
+  return `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+      <div>
+        <h2 style="font-size:18px;margin-bottom:4px;">CA Intermediate — Unified Case Study Hub</h2>
+        <p style="font-size:13px;color:var(--text-muted);">Track accuracy and launch 5-minute revision sprints across Auditing, Taxation, and Strategic Management.</p>
+      </div>
+      <button class="btn btn-primary" onclick="state.quickieScope='all';switchTab('quickie');">⚡ Launch 5-Min Quickie (All 3 Subjects)</button>
+    </div>
+
+    <div class="grid-3">
+      ${subjects.map(s => {
+        const st = getSubjectStats(s.key);
+        const pct = st.totalMcqs ? Math.round((st.correctMcqs / st.totalMcqs) * 100) : 0;
+        const extUrl = state.externalUrls[s.key] || "";
+        return `
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="tag" style="margin-bottom:8px;">${st.totalCases} Scenarios</span>
+              <h3 style="font-size:16px;margin-bottom:4px;">${s.title}</h3>
+              <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">${s.sub}</p>
+              <div style="font-family:var(--font-mono);font-size:13px;">${st.correctMcqs} / ${st.totalMcqs} MCQs Solved (${pct}%)</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+              <button class="btn btn-primary btn-sm" onclick="switchSubject('${s.key}')">Open Module</button>
+              <button class="btn btn-sm" onclick="state.subject='${s.key}';state.quickieScope='${s.key}';switchTab('quickie');">⚡ 5m Sprint</button>
+              ${extUrl ? `<a class="btn btn-sm" href="${escapeHtml(extUrl)}" target="_blank" rel="noopener">External App ↗</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+// ============================================================================
+// 11. MODALS, IMPORT/EXPORT & KEYBOARD SHORTCUTS
+// ============================================================================
+function openModal(id) {
+  if (id === "settingsModal") {
+    document.getElementById("taxUrlInput").value = state.externalUrls.tax || "";
+    document.getElementById("smUrlInput").value = state.externalUrls.sm || "";
+  }
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function importCustomCases() {
+  try {
+    const raw = document.getElementById("importJsonInput").value.trim();
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) throw new Error("Expected JSON array");
+    arr.forEach((item, i) => {
+      const subj = ["audit", "tax", "sm"].includes(item.subject) ? item.subject : "audit";
+      const num = Number(item.num) || (100 + state.customCases.length + i);
+      state.customCases = state.customCases.filter(c => !(c.subject === subj && c.num === num));
+      state.customCases.push({
+        id: `${subj}_${num}`,
+        subject: subj,
+        num,
+        chapter: Number(item.chapter) || 1,
+        sa: item.sa || "Custom",
+        title: item.title || `Custom Case ${num}`,
+        trapHint: item.trapHint || "Review applicable SA / statutory provisions carefully.",
+        facts: item.facts || "<p>Custom case facts.</p>",
+        mcqs: Array.isArray(item.mcqs) ? item.mcqs : []
+      });
+    });
+    saveState();
+    closeModal("importModal");
+    render();
+    showToast(`Imported ${arr.length} scenario(s)`);
+  } catch (e) {
+    showToast("Invalid JSON format");
+  }
+}
+
+function saveExternalUrls() {
+  state.externalUrls.tax = document.getElementById("taxUrlInput").value.trim();
+  state.externalUrls.sm = document.getElementById("smUrlInput").value.trim();
+  saveState();
+  closeModal("settingsModal");
+  render();
+  showToast("External links saved");
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ca_inter_case_solver_backup.json";
+  a.click();
+  showToast("Backup exported");
+}
+
+function resetProgress() {
+  state.answers = {};
+  state.bookmarks = {};
+  state.takeaways = [];
+  state.exam = null;
+  stopQuickieTimer();
+  state.quickie = null;
+  saveState();
+  closeModal("settingsModal");
+  render();
+  showToast("All progress cleared");
+}
+
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  const key = e.key.toLowerCase();
+  const optMap = { "1": 0, "a": 0, "2": 1, "b": 1, "3": 2, "c": 2, "4": 3, "d": 3 };
+
+  // Quickie Mode Shortcuts
+  if (state.tab === "quickie" && state.quickie && !state.quickie.finished) {
+    const qk = state.quickie;
+    if (qk.mode === "case") {
+      if (key in optMap) {
+        const nextQ = qk.activeCase.mcqs.findIndex((_, idx) => !qk.answers[idx]);
+        if (nextQ >= 0 && optMap[key] < qk.activeCase.mcqs[nextQ].options.length) {
+          e.preventDefault();
+          answerQuickieCaseMcq(nextQ, optMap[key]);
+        }
+      }
+      return;
+    }
+    const item = qk.items[qk.idx];
+    if (!item) return;
+    if (item.type === "card" && (e.code === "Space" || e.key === "Enter")) {
+      e.preventDefault();
+      qk.flipped = !qk.flipped;
+      saveState();
+      render();
+      return;
+    }
+    if (item.type === "mcq" && key in optMap && optMap[key] < item.mcq.options.length) {
+      e.preventDefault();
+      answerQuickieSprintMcq(qk.idx, optMap[key]);
+      return;
+    }
+    if (key === "n") {
+      e.preventDefault();
+      nextQuickieItem();
+      return;
+    }
+  }
+
+  // Case Solver Shortcuts
+  if (state.tab === "solver" && state.subject !== "hub") {
+    const cases = getAllCases(state.subject);
+    const idx = cases.findIndex(c => c.id === state.activeCaseId);
+    if (key === "n" && idx >= 0 && idx < cases.length - 1) {
+      openCase(cases[idx + 1].id);
+    } else if (key === "p" && idx > 0) {
+      openCase(cases[idx - 1].id);
+    } else if (key in optMap && idx >= 0) {
+      const c = cases[idx];
+      const nextQ = c.mcqs.findIndex((_, qIdx) => !state.answers[`${c.id}_${qIdx}`]);
+      if (nextQ >= 0 && optMap[key] < c.mcqs[nextQ].options.length) {
+        e.preventDefault();
+        selectOption(c.id, nextQ, optMap[key]);
+      }
+    }
+  }
+});
+
+// Boot Application
+loadState();
+if (state.exam && !state.exam.submitted) startExamTimer();
+if (state.tab === "quickie" && state.quickie && !state.quickie.finished) startQuickieTimer();
+render();
+</script>
+</body>
+</html>
